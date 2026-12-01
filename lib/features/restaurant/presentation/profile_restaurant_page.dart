@@ -110,7 +110,7 @@ class _ProfileRestaurantPageState extends State<ProfileRestaurantPage> {
     final user = _user;
 
     if (user == null) {
-      _showSnackBar('FaÃƒÂ§a login para alterar a foto.', isError: true);
+      _showSnackBar('Faça login para alterar a foto.', isError: true);
       return;
     }
 
@@ -159,7 +159,7 @@ class _ProfileRestaurantPageState extends State<ProfileRestaurantPage> {
     final user = _user;
 
     if (user == null) {
-      _showSnackBar('FaÃƒÂ§a login para editar o perfil.', isError: true);
+      _showSnackBar('Faça login para editar o perfil.', isError: true);
       return;
     }
 
@@ -222,7 +222,7 @@ class _ProfileRestaurantPageState extends State<ProfileRestaurantPage> {
         return AlertDialog(
           title: const Text('Sair da conta?'),
           content: const Text(
-            'Você precisarÃƒÂ¡ fazer login novamente para acessar o iFree.',
+            'Você precisará fazer login novamente para acessar o iFree.',
           ),
           actions: [
             TextButton(
@@ -263,7 +263,7 @@ class _ProfileRestaurantPageState extends State<ProfileRestaurantPage> {
     if (user == null) {
       return const Scaffold(
         body: Center(
-          child: Text('FaÃƒÂ§a login para acessar o perfil da empresa.'),
+          child: Text('Faça login para acessar o perfil da empresa.'),
         ),
       );
     }
@@ -288,7 +288,7 @@ class _ProfileRestaurantPageState extends State<ProfileRestaurantPage> {
                     });
                   },
             icon: Icon(_editing ? Icons.close_rounded : Icons.edit_rounded),
-            tooltip: _editing ? 'Cancelar ediÃƒÂ§ÃƒÂ£o' : 'Editar',
+            tooltip: _editing ? 'Cancelar edição' : 'Editar',
           ),
           if (_editing)
             IconButton(
@@ -550,7 +550,7 @@ class _EditCompanyForm extends StatelessWidget {
                 labelText: 'URL da logo/foto',
                 prefixIcon: Icon(Icons.image_outlined),
                 hintText:
-                    'Ou toque na cÃƒÂ¢mera da foto para enviar do dispositivo',
+                    'Ou toque na câmera da foto para enviar do dispositivo',
               ),
               onChanged: (_) => onChanged(),
             ),
@@ -571,7 +571,7 @@ class _EditCompanyForm extends StatelessWidget {
               textInputAction: TextInputAction.next,
               enabled: !saving,
               decoration: const InputDecoration(
-                labelText: 'ResponsÃƒÂ¡vel',
+                labelText: 'Responsável',
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
             ),
@@ -579,7 +579,7 @@ class _EditCompanyForm extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         _SectionCard(
-          title: 'Contato e endereÃƒÂ§o',
+          title: 'Contato e endereço',
           icon: Icons.contact_phone_rounded,
           children: [
             TextFormField(
@@ -598,7 +598,7 @@ class _EditCompanyForm extends StatelessWidget {
               textInputAction: TextInputAction.next,
               enabled: !saving,
               decoration: const InputDecoration(
-                labelText: 'EndereÃƒÂ§o / cidade',
+                labelText: 'Endereço / cidade',
                 prefixIcon: Icon(Icons.location_on_outlined),
               ),
             ),
@@ -655,7 +655,7 @@ class _CompanyInfoView extends StatelessWidget {
         const SizedBox(height: 10),
         _InfoTile(
           icon: Icons.person_outline_rounded,
-          title: 'ResponsÃƒÂ¡vel',
+          title: 'Responsável',
           value: responsible.trim().isEmpty
               ? 'Não informado'
               : responsible.trim(),
@@ -669,7 +669,7 @@ class _CompanyInfoView extends StatelessWidget {
         const SizedBox(height: 10),
         _InfoTile(
           icon: Icons.location_on_outlined,
-          title: 'EndereÃƒÂ§o',
+          title: 'Endereço',
           value: address.trim().isEmpty ? 'Não informado' : address.trim(),
         ),
         const SizedBox(height: 10),

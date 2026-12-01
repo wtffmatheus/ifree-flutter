@@ -7,15 +7,15 @@ class ProfileDemoData {
         'name': 'Restaurante Centro Sorocaba',
         'rating': 5.0,
         'comment':
-            'Excelente profissional. Chegou no horÃƒÂ¡rio, atendeu muito bem os clientes e ajudou na organizaÃƒÂ§ÃƒÂ£o do salÃƒÂ£o.',
+            'Excelente profissional. Chegou no horário, atendeu muito bem os clientes e ajudou na organização do salão.',
         'job': 'Garçom para evento',
         'createdAtText': 'Hoje',
       },
       {
-        'name': 'BistrÃƒÂ´ Campolim',
+        'name': 'Bistrô Campolim',
         'rating': 4.8,
         'comment':
-            'Muito prestativo na cozinha, ÃƒÂ¡gil e organizado. Chamaremos novamente para próximas diárias.',
+            'Muito prestativo na cozinha, ágil e organizado. Chamaremos novamente para próximas diárias.',
         'job': 'Auxiliar de cozinha',
         'createdAtText': 'Semana passada',
       },
@@ -23,9 +23,9 @@ class ProfileDemoData {
         'name': 'Burger House Sorocaba',
         'rating': 4.9,
         'comment':
-            'Trabalhou bem sob pressÃƒÂ£o, manteve a ÃƒÂ¡rea limpa e colaborou com a equipe durante todo o turno.',
-        'job': 'Atendente de balcÃƒÂ£o',
-        'createdAtText': 'HÃƒÂ¡ 2 semanas',
+            'Trabalhou bem sob pressão, manteve a área limpa e colaborou com a equipe durante todo o turno.',
+        'job': 'Atendente de balcão',
+        'createdAtText': 'Há 2 semanas',
       },
     ];
 

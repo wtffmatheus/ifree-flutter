@@ -25,7 +25,7 @@ class _MyJobsPageState extends State<MyJobsPage> {
     if (user == null) {
       return const Scaffold(
         body: Center(
-          child: Text('FaÃƒÂ§a login para visualizar suas candidaturas.'),
+          child: Text('Faça login para visualizar suas candidaturas.'),
         ),
       );
     }
@@ -162,7 +162,7 @@ class _MyJobsPageState extends State<MyJobsPage> {
         return AlertDialog(
           title: const Text('Cancelar candidatura?'),
           content: const Text(
-            'Sua candidatura serÃƒÂ¡ marcada como cancelada e a empresa serÃƒÂ¡ avisada.',
+            'Sua candidatura será marcada como cancelada e a empresa será avisada.',
           ),
           actions: [
             TextButton(
@@ -540,7 +540,7 @@ class _ApplicationDetailsSheet extends StatelessWidget {
               ),
               _DetailTile(
                 icon: Icons.access_time_rounded,
-                title: 'HorÃƒÂ¡rio',
+                title: 'Horário',
                 value: horario,
               ),
               _DetailTile(
@@ -661,13 +661,13 @@ class _StatusExplanation extends StatelessWidget {
 
     final message = switch (normalized) {
       'aprovado' =>
-        'A empresa aprovou sua candidatura. Combine os próximos detalhes com o responsÃƒÂ¡vel pela vaga.',
+        'A empresa aprovou sua candidatura. Combine os próximos detalhes com o responsável pela vaga.',
       'recusado' =>
         'A empresa optou por não seguir com sua candidatura nesta vaga.',
       'cancelada_pelo_freelancer' =>
-        'Você cancelou esta candidatura. Ela não seguirÃƒÂ¡ para análise da empresa.',
+        'Você cancelou esta candidatura. Ela não seguirá para análise da empresa.',
       'em_analise' =>
-        'Sua candidatura foi enviada e a empresa ainda estÃƒÂ¡ analisando.',
+        'Sua candidatura foi enviada e a empresa ainda está analisando.',
       _ => 'Acompanhe o status desta candidatura por aqui.',
     };
 

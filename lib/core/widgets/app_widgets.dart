@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import '../theme/app_colors.dart';
 
-// â”€â”€ StatusBadge â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── StatusBadge ───────────────────────────────────────────────────────────────
 class StatusBadge extends StatelessWidget {
   final String status;
   const StatusBadge({super.key, required this.status});
@@ -21,11 +21,11 @@ class StatusBadge extends StatelessWidget {
   String get _label {
     switch (status) {
       case 'aprovado':
-        return 'âœ“ Aprovado';
+        return '✓ Aprovado';
       case 'concluido':
-        return 'ðŸ Concluído';
+        return '🏁 Concluído';
       default:
-        return 'â³ Em Análise';
+        return '⏳ Em Análise';
     }
   }
 
@@ -51,7 +51,7 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-// â”€â”€ IFreeAvatar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── IFreeAvatar ────────────────────────────────────────────────────────────────
 class IFreeAvatar extends StatelessWidget {
   final String name;
   final double size;
@@ -124,7 +124,7 @@ class IFreeAvatar extends StatelessWidget {
   }
 }
 
-// â”€â”€ ShimmerCard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── ShimmerCard ─────────────────────────────────────────────────────────────────
 class ShimmerCard extends StatelessWidget {
   const ShimmerCard({super.key});
 
@@ -150,7 +150,7 @@ class ShimmerCard extends StatelessWidget {
   }
 }
 
-// â”€â”€ InfoChip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── InfoChip ───────────────────────────────────────────────────────────────────
 class InfoChip extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -193,7 +193,7 @@ class InfoChip extends StatelessWidget {
   }
 }
 
-// â”€â”€ StarRating â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── StarRating ─────────────────────────────────────────────────────────────────
 class StarRating extends StatelessWidget {
   final double rating;
   final double size;
@@ -223,7 +223,7 @@ class StarRating extends StatelessWidget {
   }
 }
 
-// â”€â”€ SectionHeader â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── SectionHeader ─────────────────────────────────────────────────────────────
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? action;
@@ -252,7 +252,7 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-// â”€â”€ EmptyState â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── EmptyState ─────────────────────────────────────────────────────────────────
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;

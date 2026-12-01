@@ -1,7 +1,7 @@
 class AppValidators {
   static String? requiredText(
     String? value, {
-    String message = 'Campo obrigatÃƒÂ³rio.',
+    String message = 'Campo obrigatório.',
   }) {
     if (value == null || value.trim().isEmpty) {
       return message;
@@ -30,7 +30,7 @@ class AppValidators {
     final regex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
     if (!regex.hasMatch(text)) {
-      return 'Informe um e-mail vÃƒÂ¡lido.';
+      return 'Informe um e-mail válido.';
     }
 
     return null;
@@ -44,7 +44,7 @@ class AppValidators {
     }
 
     if (text.length < 10 || text.length > 11) {
-      return 'Informe um telefone vÃƒÂ¡lido.';
+      return 'Informe um telefone válido.';
     }
 
     return null;
@@ -60,7 +60,7 @@ class AppValidators {
     final parsed = double.tryParse(text);
 
     if (parsed == null || parsed <= 0) {
-      return 'Informe um valor vÃƒÂ¡lido.';
+      return 'Informe um valor válido.';
     }
 
     return null;

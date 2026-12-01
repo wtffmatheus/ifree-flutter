@@ -20,45 +20,96 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/vagas/$(vagaId)).data.empresaId == request.auth.uid;
     }
 
+    // Perfil (role) do usuario logado, lido em users/{uid}.
+    // Valores antigos ('restaurant', 'empresa') continuam valendo como empresa.
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '');
+    }
+
+    function isCompany() {
+      return isLoggedIn() && myRole() in ['company', 'restaurant', 'empresa'];
+    }
+
+    // Campos que a empresa pode mudar no perfil do freelancer ao avaliar.
+    function onlyReviewFieldsChanged() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['reviews', 'avaliacaoMedia', 'totalJobs', 'updatedAt']);
+    }
+
+    // O dono do perfil nao pode trocar o proprio role (evita virar admin).
+    function roleNotChanged() {
+      return request.resource.data.get('role', '') == resource.data.get('role', '')
+        || (resource.data.get('role', '') in ['restaurant', 'empresa']
+            && request.resource.data.get('role', '') == 'company')
+        || (!('role' in resource.data)
+            && request.resource.data.get('role', '') in ['freelancer', 'company']);
+    }
+
     match /users/{uid} {
-      allow read: if isLoggedIn();
-      allow create: if isOwner(uid);
-      allow update: if isOwner(uid) || isAdmin();
+      // Le: o proprio usuario, o admin, ou uma empresa lendo perfil de freelancer
+      // (necessario para avaliar o freelancer; ver documentacao/registro_alteracoes.md).
+      allow read: if isOwner(uid)
+        || isAdmin()
+        || (isCompany() && resource.data.get('role', '') == 'freelancer');
+
+      // No cadastro so se pode escolher freelancer ou empresa (admin so pelo console).
+      allow create: if isOwner(uid)
+        && request.resource.data.get('role', '') in ['freelancer', 'company'];
+
+      // O dono nao pode gravar as proprias avaliacoes (evita forjar nota). So a
+      // empresa (finalizarJobComAvaliacao) ou o admin mexem nesses campos.
+      allow update: if (isOwner(uid) && roleNotChanged()
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                .hasAny(['reviews', 'avaliacaoMedia', 'totalJobs']))
+        || isAdmin()
+        || (isCompany()
+            && resource.data.get('role', '') == 'freelancer'
+            && onlyReviewFieldsChanged());
       allow delete: if false;
 
       match /candidaturas_index/{vagaId} {
-        allow read: if isOwner(uid) || isAdmin();
+        // Le: o freelancer dono, a empresa dona da vaga ou o admin.
+        allow read: if isOwner(uid) || isVagaOwner(vagaId) || isAdmin();
         allow create: if isOwner(uid);
-        allow update: if isOwner(uid) || isVagaOwner(vagaId) || isAdmin();
+        // O freelancer so pode cancelar; a empresa dona da vaga muda o andamento.
+        allow update: if (isOwner(uid)
+              && request.resource.data.status == 'cancelada_pelo_freelancer')
+          || isVagaOwner(vagaId)
+          || isAdmin();
         allow delete: if false;
       }
 
       match /notifications/{notificationId} {
         allow read: if isOwner(uid) || isAdmin();
         allow update: if isOwner(uid) || isAdmin();
-        allow create: if isLoggedIn();
+        // Qualquer logado pode avisar outro usuario (candidatura, aprovacao, avaliacao),
+        // mas so com o formato que o app grava (NotificationRepository.createNotification).
+        // Limite conhecido: nao impede spam de notificacoes; isso exige Cloud Function.
+        allow create: if isLoggedIn()
+          && request.resource.data.keys().hasOnly(
+            ['title', 'message', 'type', 'vagaId', 'conversationId', 'read', 'createdAt'])
+          && request.resource.data.read == false;
         allow delete: if false;
       }
     }
 
     match /vagas/{vagaId} {
       allow read: if isLoggedIn();
-      allow create: if isLoggedIn()
+      // Somente empresa publica vaga, e sempre em seu proprio nome.
+      allow create: if isCompany()
         && request.resource.data.empresaId == request.auth.uid;
       allow update: if isLoggedIn()
         && (resource.data.empresaId == request.auth.uid || isAdmin());
       allow delete: if false;
 
       match /candidaturas/{freelancerId} {
-        allow read: if isLoggedIn();
-        allow create: if isLoggedIn()
-          && request.auth.uid == freelancerId;
-        allow update: if isLoggedIn()
-          && (
-            request.auth.uid == freelancerId
-            || get(/databases/$(database)/documents/vagas/$(vagaId)).data.empresaId == request.auth.uid
-            || isAdmin()
-          );
+        // Le: o freelancer da candidatura, a empresa dona da vaga ou o admin.
+        allow read: if isOwner(freelancerId) || isVagaOwner(vagaId) || isAdmin();
+        allow create: if isOwner(freelancerId) && !isCompany();
+        allow update: if (isOwner(freelancerId)
+              && request.resource.data.status == 'cancelada_pelo_freelancer')
+          || isVagaOwner(vagaId)
+          || isAdmin();
         allow delete: if false;
       }
     }

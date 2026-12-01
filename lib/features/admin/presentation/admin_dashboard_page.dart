@@ -56,7 +56,7 @@ class AdminDashboardPage extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Acesso restrito. Este painel ÃƒÂ© apenas para administradores.',
+                  'Acesso restrito. Este painel é apenas para administradores.',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -112,7 +112,7 @@ class AdminDashboardPage extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               const Text(
-                'ÃƒÅ¡ltimas vagas',
+                'Últimas vagas',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 12),
@@ -137,7 +137,7 @@ class AdminDashboardPage extends StatelessWidget {
                           leading: const Icon(Icons.work_rounded),
                           title: Text(data['titulo']?.toString() ?? 'Vaga'),
                           subtitle: Text(
-                            '${data['empresa'] ?? 'Empresa'} ââ‚¬Â¢ ${data['status'] ?? 'status'}',
+                            '${data['empresa'] ?? 'Empresa'} • ${data['status'] ?? 'status'}',
                           ),
                         ),
                       );
@@ -147,7 +147,7 @@ class AdminDashboardPage extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               const Text(
-                'ÃƒÅ¡ltimos usuários',
+                'Últimos usuários',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 12),

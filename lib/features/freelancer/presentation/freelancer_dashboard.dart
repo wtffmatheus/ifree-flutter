@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/models/vaga_model.dart';
+import '../../../core/widgets/responsive.dart';
 import '../../jobs/data/vaga_repository.dart';
 
 class FreelancerDashboard extends StatefulWidget {
@@ -177,11 +178,12 @@ class _FreelancerDashboardState extends State<FreelancerDashboard> {
                     else if (recentes.isEmpty)
                       const _EmptyState()
                     else
-                      ...recentes.map(
-                        (vaga) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _RecentJobCard(vaga: vaga),
-                        ),
+                      ResponsiveCardGrid(
+                        spacing: 12,
+                        children: [
+                          for (final vaga in recentes)
+                            _RecentJobCard(vaga: vaga),
+                        ],
                       ),
                   ],
                 ),
@@ -363,11 +365,11 @@ class _CategoryGrid extends StatelessWidget {
       itemCount: categories.length,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 260,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 2.65,
+        mainAxisExtent: 64,
       ),
       itemBuilder: (context, index) {
         final item = categories[index];

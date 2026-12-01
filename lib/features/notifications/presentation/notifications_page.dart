@@ -21,7 +21,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     if (user == null) {
       return const Scaffold(
-        body: Center(child: Text('FaÃƒÂ§a login para ver suas notificações.')),
+        body: Center(child: Text('Faça login para ver suas notificações.')),
       );
     }
 
@@ -56,8 +56,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
           if (notifications.isEmpty) {
             return const _EmptyState(
               icon: Icons.notifications_none_rounded,
-              title: 'Nenhuma notificaÃƒÂ§ÃƒÂ£o',
-              message: 'AtualizaÃƒÂ§ÃƒÂµes de candidaturas aparecerÃƒÂ£o aqui.',
+              title: 'Nenhuma notificação',
+              message: 'Atualizações de candidaturas aparecerão aqui.',
             );
           }
 
@@ -188,7 +188,7 @@ class _NotificationCard extends StatelessWidget {
     final hour = date.hour.toString().padLeft(2, '0');
     final minute = date.minute.toString().padLeft(2, '0');
 
-    return '$day/$month ÃƒÂ s $hour:$minute';
+    return '$day/$month às $hour:$minute';
   }
 }
 

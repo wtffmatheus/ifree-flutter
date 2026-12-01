@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/vaga_model.dart';
 import '../../../core/services/location_service.dart';
+import '../../../core/widgets/responsive.dart';
 import '../../jobs/providers/vaga_providers.dart';
 
 class JobSearchScreen extends ConsumerStatefulWidget {
@@ -384,20 +385,19 @@ class _JobSearchScreenState extends ConsumerState<JobSearchScreen> {
               else
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  sliver: SliverList.separated(
-                    itemCount: filteredVagas.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 14),
-                    itemBuilder: (context, index) {
-                      final vaga = filteredVagas[index];
-
-                      return _VagaCard(
-                        vaga: vaga,
-                        distanceKm: _distanceFor(vaga),
-                        loading: _candidatando,
-                        onVerDetalhes: () => _openVagaDetails(vaga),
-                        onCandidatar: () => _candidatar(vaga),
-                      );
-                    },
+                  sliver: SliverToBoxAdapter(
+                    child: ResponsiveCardGrid(
+                      children: [
+                        for (final vaga in filteredVagas)
+                          _VagaCard(
+                            vaga: vaga,
+                            distanceKm: _distanceFor(vaga),
+                            loading: _candidatando,
+                            onVerDetalhes: () => _openVagaDetails(vaga),
+                            onCandidatar: () => _candidatar(vaga),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
             ],

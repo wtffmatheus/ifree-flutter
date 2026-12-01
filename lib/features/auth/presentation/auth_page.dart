@@ -6,6 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../data/auth_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/services/user_role_service.dart';
+import '../../../core/utils/app_validators.dart';
+import '../../../core/widgets/responsive.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
@@ -17,7 +20,8 @@ class AuthPage extends ConsumerStatefulWidget {
 class _AuthPageState extends ConsumerState<AuthPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final _repo = AuthRepository();
+  // Criado só quando precisa (permite renderizar a tela em testes sem Firebase).
+  late final _repo = AuthRepository();
 
   // Controllers
   final _loginEmailCtrl = TextEditingController();
@@ -51,25 +55,25 @@ class _AuthPageState extends ConsumerState<AuthPage>
     super.dispose();
   }
 
-  // â”â‚¬â”â‚¬ TraduÃƒÂ§ÃƒÂ£o de erros Firebase â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
+  // ── Tradução de erros Firebase ────────────────────────────────────────────
   String _translateError(dynamic e) {
     if (e is FirebaseAuthException) {
       switch (e.code) {
         case 'email-already-in-use':
-          return 'Este e-mail jÃƒÂ¡ estÃƒÂ¡ cadastrado. Tente fazer login.';
+          return 'Este e-mail já está cadastrado. Tente fazer login.';
         case 'invalid-email':
-          return 'Formato de e-mail invÃƒÂ¡lido.';
+          return 'Formato de e-mail inválido.';
         case 'weak-password':
-          return 'Senha muito fraca. Use mÃƒÂ­nimo 6 caracteres.';
+          return 'Senha muito fraca. Use mínimo 6 caracteres.';
         case 'user-not-found':
-          return 'E-mail não encontrado. Crie uma conta.';
+          return 'E-mail ou senha incorretos.';
         case 'wrong-password':
         case 'invalid-credential':
           return 'E-mail ou senha incorretos.';
         case 'operation-not-allowed':
           return 'Login com e-mail desabilitado no Firebase Console.';
         case 'network-request-failed':
-          return 'Sem conexÃƒÂ£o. Verifique sua internet.';
+          return 'Sem conexão. Verifique sua internet.';
         case 'too-many-requests':
           return 'Muitas tentativas. Aguarde e tente novamente.';
         case 'user-disabled':
@@ -109,6 +113,7 @@ class _AuthPageState extends ConsumerState<AuthPage>
   Future<void> _afterLogin(String uid) async {
     final role = await _repo.getUserRole(uid);
     if (!mounted) return;
+    UserRoleService.cachedRole = role ?? 'freelancer';
     ref.read(userRoleProvider.notifier).set(role ?? 'freelancer');
     if (role == 'company') {
       context.go('/company');
@@ -171,7 +176,7 @@ class _AuthPageState extends ConsumerState<AuthPage>
     return Scaffold(
       body: Stack(
         children: [
-          // â”â‚¬â”â‚¬ Fundo decorativo â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
+          // ── Fundo decorativo ──────────────────────────────────────────────
           Positioned(
             top: -80,
             left: -60,
@@ -198,222 +203,226 @@ class _AuthPageState extends ConsumerState<AuthPage>
           ),
 
           SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: size.height - MediaQuery.of(context).padding.top,
-                ),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 40),
+            child: Center(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: Breakpoints.formMax,
+                    minHeight: size.height - MediaQuery.of(context).padding.top,
+                  ),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 40),
 
-                    // â”â‚¬â”â‚¬ Logo â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
-                    Column(
-                      children: [
-                        ShaderMask(
-                          shaderCallback: (b) => const LinearGradient(
-                            colors: [
-                              AppColors.freelancerPrimary,
-                              AppColors.freelancerSecondary,
-                            ],
-                          ).createShader(b),
-                          child: const Text(
-                            'iFree',
+                      // ── Logo ──────────────────────────────────────────────
+                      Column(
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (b) => const LinearGradient(
+                              colors: [
+                                AppColors.freelancerPrimary,
+                                AppColors.freelancerSecondary,
+                              ],
+                            ).createShader(b),
+                            child: const Text(
+                              'iFree',
+                              style: TextStyle(
+                                fontSize: 52,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                height: 1,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Conectando freelancers a restaurantes',
                             style: TextStyle(
-                              fontSize: 52,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              height: 1,
+                              color: isDark
+                                  ? AppColors.textSecondaryDark
+                                  : AppColors.textSecondary,
+                              fontSize: 13,
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Conectando freelancers a restaurantes',
-                          style: TextStyle(
-                            color: isDark
-                                ? AppColors.textSecondaryDark
-                                : AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.2),
-
-                    const SizedBox(height: 36),
-
-                    // â”â‚¬â”â‚¬ Card principal â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
-                    Container(
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.bgCardDark
-                            : AppColors.bgCardLight,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: isDark
-                              ? AppColors.borderDark
-                              : AppColors.borderLight,
-                          width: 0.8,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: isDark ? 0.4 : 0.08,
-                            ),
-                            blurRadius: 40,
-                            offset: const Offset(0, 12),
                           ),
                         ],
-                      ),
-                      child: Column(
-                        children: [
-                          // â”â‚¬â”â‚¬ Tabs â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
-                          ClipRRect(
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(28),
-                              topRight: Radius.circular(28),
-                            ),
-                            child: TabBar(
-                              controller: _tabController,
-                              dividerColor: Colors.transparent,
-                              indicator: BoxDecoration(
-                                color: AppColors.freelancerPrimary.withValues(
-                                  alpha: 0.1,
-                                ),
-                                border: const Border(
-                                  bottom: BorderSide(
-                                    color: AppColors.freelancerPrimary,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                              tabs: const [
-                                Tab(text: 'Entrar'),
-                                Tab(text: 'Cadastrar'),
-                              ],
-                            ),
-                          ),
+                      ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.2),
 
-                          Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: SizedBox(
-                              height: _tabController.index == 0 ? 320 : 480,
-                              child: TabBarView(
+                      const SizedBox(height: 36),
+
+                      // ── Card principal ────────────────────────────────────
+                      Container(
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.bgCardDark
+                              : AppColors.bgCardLight,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.borderDark
+                                : AppColors.borderLight,
+                            width: 0.8,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.4 : 0.08,
+                              ),
+                              blurRadius: 40,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            // ── Tabs ────────────────────────────────────────
+                            ClipRRect(
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(28),
+                                topRight: Radius.circular(28),
+                              ),
+                              child: TabBar(
                                 controller: _tabController,
-                                children: [
-                                  _LoginForm(
-                                    emailCtrl: _loginEmailCtrl,
-                                    passCtrl: _loginPasswordCtrl,
-                                    formKey: _loginFormKey,
-                                    obscure: _loginObscure,
-                                    onToggleObscure: () => setState(
-                                      () => _loginObscure = !_loginObscure,
-                                    ),
-                                    onLogin: _login,
-                                    isLoading: _isLoading,
+                                dividerColor: Colors.transparent,
+                                indicator: BoxDecoration(
+                                  color: AppColors.freelancerPrimary.withValues(
+                                    alpha: 0.1,
                                   ),
-                                  _SignupForm(
-                                    nameCtrl: _signupNameCtrl,
-                                    emailCtrl: _signupEmailCtrl,
-                                    passCtrl: _signupPasswordCtrl,
-                                    formKey: _signupFormKey,
-                                    obscure: _signupObscure,
-                                    onToggleObscure: () => setState(
-                                      () => _signupObscure = !_signupObscure,
+                                  border: const Border(
+                                    bottom: BorderSide(
+                                      color: AppColors.freelancerPrimary,
+                                      width: 2,
                                     ),
-                                    selectedRole: _selectedRole,
-                                    onRoleChanged: (r) =>
-                                        setState(() => _selectedRole = r),
-                                    onSignup: _signup,
-                                    isLoading: _isLoading,
                                   ),
+                                ),
+                                tabs: const [
+                                  Tab(text: 'Entrar'),
+                                  Tab(text: 'Cadastrar'),
                                 ],
                               ),
                             ),
+
+                            Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: AnimatedBuilder(
+                                // Altura natural: sem altura fixa, não corta nem estoura.
+                                animation: _tabController,
+                                builder: (context, _) =>
+                                    _tabController.index == 0
+                                    ? _LoginForm(
+                                        emailCtrl: _loginEmailCtrl,
+                                        passCtrl: _loginPasswordCtrl,
+                                        formKey: _loginFormKey,
+                                        obscure: _loginObscure,
+                                        onToggleObscure: () => setState(
+                                          () => _loginObscure = !_loginObscure,
+                                        ),
+                                        onLogin: _login,
+                                        isLoading: _isLoading,
+                                      )
+                                    : _SignupForm(
+                                        nameCtrl: _signupNameCtrl,
+                                        emailCtrl: _signupEmailCtrl,
+                                        passCtrl: _signupPasswordCtrl,
+                                        formKey: _signupFormKey,
+                                        obscure: _signupObscure,
+                                        onToggleObscure: () => setState(
+                                          () =>
+                                              _signupObscure = !_signupObscure,
+                                        ),
+                                        selectedRole: _selectedRole,
+                                        onRoleChanged: (r) =>
+                                            setState(() => _selectedRole = r),
+                                        onSignup: _signup,
+                                        isLoading: _isLoading,
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1),
+
+                      const SizedBox(height: 20),
+
+                      // ── Divider ───────────────────────────────────────────
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Divider(
+                              color: isDark
+                                  ? AppColors.borderDark
+                                  : AppColors.borderLight,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              'ou',
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.textDimDark
+                                    : AppColors.textDim,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Divider(
+                              color: isDark
+                                  ? AppColors.borderDark
+                                  : AppColors.borderLight,
+                            ),
                           ),
                         ],
                       ),
-                    ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 16),
 
-                    // â”â‚¬â”â‚¬ Divider â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Divider(
+                      // ── Google Button ─────────────────────────────────────
+                      // CORREÇÃO: botão Google usa signInWithGoogle() do repo
+                      // O erro "clientId != null" acontecia no Flutter Web por falta
+                      // do <meta name="google-signin-client_id"> no index.html.
+                      // SOLUÇÃO: adicionar no web/index.html:
+                      // <meta name="google-signin-client_id" content="SEU_CLIENT_ID.apps.googleusercontent.com">
+                      OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _loginWithGoogle,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
                             color: isDark
                                 ? AppColors.borderDark
                                 : AppColors.borderLight,
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            'ou',
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.textDimDark
-                                  : AppColors.textDim,
-                              fontSize: 12,
-                            ),
+                          foregroundColor: isDark
+                              ? AppColors.textPrimaryDark
+                              : AppColors.textPrimary,
+                          minimumSize: const Size(double.infinity, 52),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        Expanded(
-                          child: Divider(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight,
+                        icon: _GoogleIcon(),
+                        label: const Text(
+                          'Continuar com Google',
+                          style: TextStyle(
+                            fontFamily: 'Sora',
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                      ],
-                    ),
+                      ).animate().fadeIn(delay: 400.ms),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
-                    // â”â‚¬â”â‚¬ Google Button â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
-                    // CORREÃƒâ€¡ÃƒÆ’O: botÃƒÂ£o Google usa signInWithGoogle() do repo
-                    // O erro "clientId != null" acontecia no Flutter Web por falta
-                    // do <meta name="google-signin-client_id"> no index.html.
-                    // SOLUÃƒâ€¡ÃƒÆ’O: adicionar no web/index.html:
-                    // <meta name="google-signin-client_id" content="SEU_CLIENT_ID.apps.googleusercontent.com">
-                    OutlinedButton.icon(
-                      onPressed: _isLoading ? null : _loginWithGoogle,
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: isDark
-                              ? AppColors.borderDark
-                              : AppColors.borderLight,
-                        ),
-                        foregroundColor: isDark
-                            ? AppColors.textPrimaryDark
-                            : AppColors.textPrimary,
-                        minimumSize: const Size(double.infinity, 52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: _GoogleIcon(),
-                      label: const Text(
-                        'Continuar com Google',
-                        style: TextStyle(
-                          fontFamily: 'Sora',
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ).animate().fadeIn(delay: 400.ms),
+                      // ── Esqueci senha ─────────────────────────────────────
+                      TextButton(
+                        onPressed: () => context.go('/forgot-password'),
+                        child: const Text('Esqueci minha senha'),
+                      ).animate().fadeIn(delay: 500.ms),
 
-                    const SizedBox(height: 12),
-
-                    // â”â‚¬â”â‚¬ Esqueci senha â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
-                    TextButton(
-                      onPressed: () => context.go('/forgot-password'),
-                      child: const Text('Esqueci minha senha'),
-                    ).animate().fadeIn(delay: 500.ms),
-
-                    const SizedBox(height: 32),
-                  ],
+                      const SizedBox(height: 32),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -424,7 +433,7 @@ class _AuthPageState extends ConsumerState<AuthPage>
   }
 }
 
-// â”â‚¬â”â‚¬ Google Icon (SVG inline sem dependÃƒªncia) â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
+// ── Google Icon (SVG inline sem dependência) ──────────────────────────────────
 class _GoogleIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -496,7 +505,7 @@ class _GooglePainter extends CustomPainter {
   bool shouldRepaint(_) => false;
 }
 
-// â”â‚¬â”â‚¬ Login Form â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
+// ── Login Form ────────────────────────────────────────────────────────────────
 class _LoginForm extends StatelessWidget {
   final TextEditingController emailCtrl;
   final TextEditingController passCtrl;
@@ -529,8 +538,7 @@ class _LoginForm extends StatelessWidget {
               labelText: 'E-mail',
               prefixIcon: Icon(Icons.email_outlined),
             ),
-            validator: (v) =>
-                v != null && v.contains('@') ? null : 'E-mail invÃƒÂ¡lido',
+            validator: AppValidators.email,
           ),
           const SizedBox(height: 14),
           TextFormField(
@@ -549,7 +557,7 @@ class _LoginForm extends StatelessWidget {
               ),
             ),
             validator: (v) =>
-                v != null && v.length >= 6 ? null : 'MÃƒÂ­nimo 6 caracteres',
+                v != null && v.length >= 6 ? null : 'Mínimo 6 caracteres',
             onFieldSubmitted: (_) => onLogin(),
           ),
           const SizedBox(height: 24),
@@ -572,7 +580,7 @@ class _LoginForm extends StatelessWidget {
   }
 }
 
-// â”â‚¬â”â‚¬ Signup Form â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
+// ── Signup Form ───────────────────────────────────────────────────────────────
 class _SignupForm extends StatelessWidget {
   final TextEditingController nameCtrl;
   final TextEditingController emailCtrl;
@@ -623,8 +631,7 @@ class _SignupForm extends StatelessWidget {
               labelText: 'E-mail',
               prefixIcon: Icon(Icons.email_outlined),
             ),
-            validator: (v) =>
-                v != null && v.contains('@') ? null : 'E-mail invÃƒÂ¡lido',
+            validator: AppValidators.email,
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -643,14 +650,14 @@ class _SignupForm extends StatelessWidget {
               ),
             ),
             validator: (v) =>
-                v != null && v.length >= 6 ? null : 'MÃƒÂ­nimo 6 caracteres',
+                v != null && v.length >= 6 ? null : 'Mínimo 6 caracteres',
           ),
           const SizedBox(height: 14),
-          // â”â‚¬â”â‚¬ SeleÃƒÂ§ÃƒÂ£o de papel â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬â”â‚¬
+          // ── Seleção de papel ──────────────────────────────────────────────
           Row(
             children: [
               _RoleTile(
-                label: 'Ã°Å¸Â§‘ââ‚¬ÂÃ°Å¸ÂÂ³  Freelancer',
+                label: 'Freelancer',
                 subtitle: 'Busco trabalho',
                 value: 'freelancer',
                 group: selectedRole,
@@ -659,7 +666,7 @@ class _SignupForm extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               _RoleTile(
-                label: 'Ã°Å¸Âª  Restaurante',
+                label: 'Empresa',
                 subtitle: 'Contrato talentos',
                 value: 'company',
                 group: selectedRole,

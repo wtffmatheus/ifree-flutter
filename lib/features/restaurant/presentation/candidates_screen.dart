@@ -274,7 +274,7 @@ class _CandidateCard extends StatelessWidget {
           if (email.isNotEmpty) ...[const SizedBox(height: 8), Text(email)],
           if (phone.isNotEmpty || city.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text([phone, city].where((e) => e.isNotEmpty).join(' ââ‚¬Â¢ ')),
+            Text([phone, city].where((e) => e.isNotEmpty).join(' • ')),
           ],
           const SizedBox(height: 14),
           if (updating)
@@ -356,8 +356,8 @@ class _RatingDialogState extends State<_RatingDialog> {
             controller: _commentController,
             maxLines: 3,
             decoration: const InputDecoration(
-              labelText: 'ComentÃƒÂ¡rio',
-              hintText: 'Ex: Chegou no horÃƒÂ¡rio e trabalhou muito bem.',
+              labelText: 'Comentário',
+              hintText: 'Ex: Chegou no horário e trabalhou muito bem.',
             ),
           ),
         ],
@@ -408,7 +408,7 @@ class _StatusBadge extends StatelessWidget {
     final label = switch (normalized) {
       'aprovado' => 'Aprovado',
       'recusado' => 'Recusado',
-      'concluido' => 'ConcluÃƒÂ­do',
+      'concluido' => 'Concluído',
       'cancelada_pelo_freelancer' => 'Cancelada',
       _ => 'Em análise',
     };

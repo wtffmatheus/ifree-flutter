@@ -157,7 +157,7 @@ class VagaRepository {
     }
 
     if (!vaga.isAtiva) {
-      throw Exception('Esta vaga não estÃƒÂ¡ mais ativa.');
+      throw Exception('Esta vaga não está mais ativa.');
     }
 
     final candidaturaRef = _vagasRef
@@ -168,7 +168,7 @@ class VagaRepository {
     final candidaturaDoc = await candidaturaRef.get();
 
     if (candidaturaDoc.exists) {
-      throw Exception('Você jÃƒÂ¡ se candidatou para esta vaga.');
+      throw Exception('Você já se candidatou para esta vaga.');
     }
 
     final freelancerRef = _db

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/models/vaga_model.dart';
+import '../../../core/widgets/responsive.dart';
 import '../../jobs/data/vaga_repository.dart';
 
 class CompanyDashboard extends StatefulWidget {
@@ -67,7 +68,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                _HeaderCard(
+                const _HeaderCard(
                   title: 'Olá, empresa',
                   subtitle: 'Gerencie suas vagas, candidatos e contratações.',
                 ),
@@ -143,23 +144,23 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                 else if (vagas.isEmpty)
                   const _EmptyState()
                 else
-                  ...vagas.map(
-                    (vaga) => Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: _CompanyVagaCard(
-                        vaga: vaga,
-                        updating: _updating,
-                        onCandidates: () {
-                          context.go('/company/candidates/${vaga.id}');
-                        },
-                        onCancel: vaga.status == 'ativa'
-                            ? () => _cancelarVaga(vaga)
-                            : null,
-                        onFinish: vaga.status == 'ativa'
-                            ? () => _finalizarVaga(vaga)
-                            : null,
-                      ),
-                    ),
+                  ResponsiveCardGrid(
+                    children: [
+                      for (final vaga in vagas)
+                        _CompanyVagaCard(
+                          vaga: vaga,
+                          updating: _updating,
+                          onCandidates: () {
+                            context.go('/company/candidates/${vaga.id}');
+                          },
+                          onCancel: vaga.status == 'ativa'
+                              ? () => _cancelarVaga(vaga)
+                              : null,
+                          onFinish: vaga.status == 'ativa'
+                              ? () => _finalizarVaga(vaga)
+                              : null,
+                        ),
+                    ],
                   ),
               ],
             ),

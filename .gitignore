@@ -49,3 +49,32 @@ backup_*/
 build/
 .dart_tool/
 .firebase/
+
+# graphify )
+graphify-out/
+
+/.claude/
+/.agents/
+/.graphifyignore
+/graphify-out/
+/skills-lock.json
+/docs/skills-inventory.md
+
+# Backups e versões antigas
+/backups/
+/ifree-flutter-main/
+*.bak
+
+# Credenciais e configurações privadas
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+
+# Arquivos temporários
+*.zip
+*.log
+__pycache__/
+.venv/

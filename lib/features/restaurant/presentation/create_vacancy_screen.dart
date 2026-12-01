@@ -55,7 +55,7 @@ class _CreateVacancyScreenState extends State<CreateVacancyScreen> {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      _showSnackBar('FaÃƒÂ§a login para criar uma vaga.', isError: true);
+      _showSnackBar('Faça login para criar uma vaga.', isError: true);
       return;
     }
 
@@ -152,14 +152,14 @@ class _CreateVacancyScreenState extends State<CreateVacancyScreen> {
                     controller: _tituloController,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                      labelText: 'TÃƒÂ­tulo da vaga',
+                      labelText: 'Título da vaga',
                       prefixIcon: Icon(Icons.title_rounded),
                       hintText: 'Ex: Garçom para evento',
                     ),
                     validator: (value) => AppValidators.minLength(
                       value,
                       4,
-                      message: 'Informe um tÃƒÂ­tulo vÃƒÂ¡lido.',
+                      message: 'Informe um título válido.',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -204,7 +204,7 @@ class _CreateVacancyScreenState extends State<CreateVacancyScreen> {
               ),
               const SizedBox(height: 14),
               _SectionCard(
-                title: 'Data, horÃƒÂ¡rio e pagamento',
+                title: 'Data, horário e pagamento',
                 icon: Icons.event_rounded,
                 children: [
                   TextFormField(
@@ -213,7 +213,7 @@ class _CreateVacancyScreenState extends State<CreateVacancyScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Data',
                       prefixIcon: Icon(Icons.calendar_month_outlined),
-                      hintText: 'Ex: AmanhÃƒÂ£, 20/06, SÃƒÂ¡bado...',
+                      hintText: 'Ex: Amanhã, 20/06, Sábado...',
                     ),
                     validator: (value) => AppValidators.requiredText(
                       value,
@@ -225,13 +225,13 @@ class _CreateVacancyScreenState extends State<CreateVacancyScreen> {
                     controller: _horarioController,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
-                      labelText: 'HorÃƒÂ¡rio',
+                      labelText: 'Horário',
                       prefixIcon: Icon(Icons.access_time_rounded),
-                      hintText: 'Ex: 08:00 ÃƒÂ s 17:00',
+                      hintText: 'Ex: 08:00 às 17:00',
                     ),
                     validator: (value) => AppValidators.requiredText(
                       value,
-                      message: 'Informe o horÃƒÂ¡rio.',
+                      message: 'Informe o horário.',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -271,7 +271,7 @@ class _CreateVacancyScreenState extends State<CreateVacancyScreen> {
                       labelText: 'Descrição da vaga',
                       alignLabelWithHint: true,
                       hintText:
-                          'Explique as atividades, requisitos e observaÃƒÂ§ÃƒÂµes importantes.',
+                          'Explique as atividades, requisitos e observações importantes.',
                     ),
                     validator: (value) => AppValidators.minLength(
                       value,

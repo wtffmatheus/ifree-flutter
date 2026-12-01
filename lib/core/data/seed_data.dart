@@ -10,7 +10,7 @@ class SeedData {
     final user = _auth.currentUser;
 
     if (user == null) {
-      throw Exception('FaÃƒÂ§a login antes de carregar vagas exemplo.');
+      throw Exception('Faça login antes de carregar vagas exemplo.');
     }
 
     try {
@@ -23,7 +23,7 @@ class SeedData {
       if (!force && existing.docs.isNotEmpty) {
         if (kDebugMode) {
           debugPrint(
-            'Seed ignorada: jÃƒÂ¡ existem vagas exemplo para este usuário.',
+            'Seed ignorada: já existem vagas exemplo para este usuário.',
           );
         }
         return;
@@ -37,9 +37,9 @@ class SeedData {
           'local': 'Centro, Sorocaba - SP',
           'valor': '120,00',
           'data': 'Hoje',
-          'horario': '18:00 ÃƒÂ s 23:00',
+          'horario': '18:00 às 23:00',
           'descricao':
-              'Atendimento ao pÃƒºblico, organizaÃƒÂ§ÃƒÂ£o de mesas e apoio geral no salÃƒÂ£o.',
+              'Atendimento ao público, organização de mesas e apoio geral no salão.',
           'quantidade': 2,
           'lat': -23.5015,
           'lng': -47.4526,
@@ -47,14 +47,14 @@ class SeedData {
         },
         {
           'titulo': 'Auxiliar de cozinha',
-          'empresa': 'BistrÃƒÂ´ Campolim',
+          'empresa': 'Bistrô Campolim',
           'tipo': 'Auxiliar',
           'local': 'Campolim, Sorocaba - SP',
           'valor': '110,00',
-          'data': 'AmanhÃƒÂ£',
-          'horario': '09:00 ÃƒÂ s 17:00',
+          'data': 'Amanhã',
+          'horario': '09:00 às 17:00',
           'descricao':
-              'Apoio no prÃƒÂ©-preparo, limpeza da cozinha e organizaÃƒÂ§ÃƒÂ£o dos ingredientes.',
+              'Apoio no pré-preparo, limpeza da cozinha e organização dos ingredientes.',
           'quantidade': 1,
           'lat': -23.5367,
           'lng': -47.4772,
@@ -66,10 +66,10 @@ class SeedData {
           'tipo': 'Pizzaiolo',
           'local': 'Zona Norte, Sorocaba - SP',
           'valor': '180,00',
-          'data': 'SÃƒÂ¡bado',
-          'horario': '17:00 ÃƒÂ s 00:00',
+          'data': 'Sábado',
+          'horario': '17:00 às 00:00',
           'descricao':
-              'Preparo de massas, montagem de pizzas e operaÃƒÂ§ÃƒÂ£o de forno.',
+              'Preparo de massas, montagem de pizzas e operação de forno.',
           'quantidade': 1,
           'lat': -23.4788,
           'lng': -47.4424,
@@ -77,14 +77,14 @@ class SeedData {
         },
         {
           'titulo': 'Barista para cafeteria',
-          'empresa': 'CafÃƒÂ© Premium',
+          'empresa': 'Café Premium',
           'tipo': 'Barista',
           'local': 'Jardim Faculdade, Sorocaba - SP',
           'valor': '130,00',
           'data': 'Sexta-feira',
-          'horario': '08:00 ÃƒÂ s 15:00',
+          'horario': '08:00 às 15:00',
           'descricao':
-              'Preparo de cafÃƒÂ©s, atendimento ao cliente e organizaÃƒÂ§ÃƒÂ£o do balcÃƒÂ£o.',
+              'Preparo de cafés, atendimento ao cliente e organização do balcão.',
           'quantidade': 1,
           'lat': -23.5128,
           'lng': -47.4634,
@@ -94,27 +94,27 @@ class SeedData {
           'titulo': 'Chapeiro para hamburgueria',
           'empresa': 'Burger House Sorocaba',
           'tipo': 'Chapeiro',
-          'local': 'Vila HortÃƒªncia, Sorocaba - SP',
+          'local': 'Vila Hortência, Sorocaba - SP',
           'valor': '150,00',
           'data': 'Hoje',
-          'horario': '18:00 ÃƒÂ s 01:00',
+          'horario': '18:00 às 01:00',
           'descricao':
-              'Preparo de hambÃƒºrgueres, organizaÃƒÂ§ÃƒÂ£o da chapa e apoio na cozinha.',
+              'Preparo de hambúrgueres, organização da chapa e apoio na cozinha.',
           'quantidade': 1,
           'lat': -23.5058,
           'lng': -47.4292,
           'status': 'ativa',
         },
         {
-          'titulo': 'Atendente de balcÃƒÂ£o',
+          'titulo': 'Atendente de balcão',
           'empresa': 'Lanchonete Avenida',
           'tipo': 'Atendente',
           'local': 'Avenida Itavuvu, Sorocaba - SP',
           'valor': '100,00',
-          'data': 'AmanhÃƒÂ£',
-          'horario': '10:00 ÃƒÂ s 18:00',
+          'data': 'Amanhã',
+          'horario': '10:00 às 18:00',
           'descricao':
-              'Atendimento no balcÃƒÂ£o, organizaÃƒÂ§ÃƒÂ£o de pedidos e suporte ao caixa.',
+              'Atendimento no balcão, organização de pedidos e suporte ao caixa.',
           'quantidade': 2,
           'lat': -23.4685,
           'lng': -47.4632,

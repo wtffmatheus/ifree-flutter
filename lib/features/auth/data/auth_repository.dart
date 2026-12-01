@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../core/services/user_role_service.dart';
+
 class AuthRepository {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -172,6 +174,7 @@ class AuthRepository {
       // Ignora erro caso o usuário não tenha logado com Google.
     }
 
+    UserRoleService.cachedRole = null;
     await _auth.signOut();
   }
 
