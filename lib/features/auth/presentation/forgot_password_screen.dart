@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/app_validators.dart';
 import '../data/password_reset_service.dart';
+import 'auth_page.dart';
 
+/// Recuperação de senha pelo Firebase Authentication. O próprio Firebase envia
+/// o e-mail com o link seguro; o app não guarda senha nem código.
 class ForgotPasswordScreen extends StatefulWidget {
   /// [service] existe para os testes trocarem o envio real por um falso.
   final PasswordResetService? service;
@@ -64,72 +67,98 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Recuperar senha'),
-        leading: IconButton(
-          tooltip: 'Voltar ao login',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _backToLogin,
-        ),
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: _sent ? _buildSuccess() : _buildForm(),
-          ),
-        ),
+    return AuthLayout(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: _sent ? _buildSuccess() : _buildForm(),
       ),
     );
   }
 
   Widget _buildSuccess() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(
-          Icons.mark_email_read_outlined,
-          size: 72,
-          color: AppColors.success,
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Verifique seu e-mail',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Se o e-mail informado estiver cadastrado, você receberá um link '
-          'para criar uma nova senha. Confira também a caixa de spam.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 32),
-        ElevatedButton(
-          onPressed: _backToLogin,
-          child: const Text('Voltar ao login'),
-        ),
-      ],
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        key: const ValueKey('sucesso'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.successSoft,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.mark_email_read_outlined,
+              size: 32,
+              color: AppColors.success,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text('Verifique seu e-mail', style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          Text(
+            'Se o e-mail informado estiver cadastrado, você receberá um link '
+            'para criar uma nova senha. Confira também a caixa de spam.',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'O link é enviado pelo Firebase e vale por tempo limitado.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 28),
+          FilledButton(
+            onPressed: _backToLogin,
+            child: const Text('Voltar ao login'),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildForm() {
+    final theme = Theme.of(context);
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+        key: const ValueKey('formulario'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Esqueceu sua senha?',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: _loading ? null : _backToLogin,
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.arrow_back_rounded, size: 20),
+                  SizedBox(width: 6),
+                  Text('Voltar ao login'),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
-          const Text(
-            'Digite seu e-mail e enviaremos um link para redefinir sua senha.',
-            style: TextStyle(color: AppColors.textSecondary),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              'Esqueceu sua senha?',
+              style: theme.textTheme.headlineSmall,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Digite o e-mail da sua conta. Vamos enviar um link para você '
+            'criar uma nova senha.',
+            style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 24),
           TextFormField(
@@ -138,40 +167,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.done,
             enabled: !_loading,
+            autofocus: true,
             decoration: const InputDecoration(
               labelText: 'E-mail',
-              prefixIcon: Icon(Icons.email_outlined),
+              prefixIcon: Icon(Icons.mail_outline_rounded),
             ),
             validator: AppValidators.email,
             onFieldSubmitted: (_) => _send(),
           ),
           if (_errorMessage != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _errorMessage!,
-              style: const TextStyle(color: AppColors.error),
-            ),
+            const SizedBox(height: 16),
+            FormErrorBanner(message: _errorMessage!),
           ],
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _loading ? null : _send,
-              child: _loading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Enviar link de recuperação'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton(
-              onPressed: _loading ? null : _backToLogin,
-              child: const Text('Voltar ao login'),
-            ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _loading ? null : _send,
+            child: _loading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      semanticsLabel: 'Enviando',
+                    ),
+                  )
+                : const Text('Enviar link de recuperação'),
           ),
         ],
       ),

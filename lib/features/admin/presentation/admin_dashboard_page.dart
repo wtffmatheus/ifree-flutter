@@ -1,230 +1,174 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class AdminDashboardPage extends StatelessWidget {
+import '../../../core/models/vaga_model.dart';
+import '../../../core/providers/app_providers.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/responsive.dart';
+
+/// Painel administrativo (somente consulta). O acesso é bloqueado pelo router
+/// e também pelas regras do Firestore, que só liberam a leitura geral ao admin.
+class AdminDashboardPage extends ConsumerStatefulWidget {
   const AdminDashboardPage({super.key});
 
-  Future<bool> _isAdmin() async {
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      return false;
-    }
-
-    final doc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .get();
-
-    return doc.data()?['role'] == 'admin';
-  }
-
-  Future<int> _count(String collection) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection(collection)
-        .get();
-
-    return snapshot.docs.length;
-  }
-
-  Future<int> _countVagasAtivas() async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection('vagas')
-        .where('status', isEqualTo: 'ativa')
-        .get();
-
-    return snapshot.docs.length;
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
-      future: _isAdmin(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        final isAdmin = snapshot.data ?? false;
-
-        if (!isAdmin) {
-          return const Scaffold(
-            body: Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Acesso restrito. Este painel é apenas para administradores.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          );
-        }
-
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('Painel administrativo'),
-            centerTitle: false,
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              FutureBuilder<List<int>>(
-                future: Future.wait([
-                  _count('users'),
-                  _count('vagas'),
-                  _countVagasAtivas(),
-                ]),
-                builder: (context, countSnapshot) {
-                  final values = countSnapshot.data ?? [0, 0, 0];
-
-                  return Row(
-                    children: [
-                      Expanded(
-                        child: _AdminStatCard(
-                          title: 'Usuários',
-                          value: values[0].toString(),
-                          icon: Icons.people_rounded,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _AdminStatCard(
-                          title: 'Vagas',
-                          value: values[1].toString(),
-                          icon: Icons.work_rounded,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _AdminStatCard(
-                          title: 'Ativas',
-                          value: values[2].toString(),
-                          icon: Icons.check_circle_rounded,
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'Últimas vagas',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 12),
-              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: FirebaseFirestore.instance
-                    .collection('vagas')
-                    .limit(20)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  final docs = snapshot.data?.docs ?? [];
-
-                  if (docs.isEmpty) {
-                    return const Text('Nenhuma vaga encontrada.');
-                  }
-
-                  return Column(
-                    children: docs.map((doc) {
-                      final data = doc.data();
-
-                      return Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.work_rounded),
-                          title: Text(data['titulo']?.toString() ?? 'Vaga'),
-                          subtitle: Text(
-                            '${data['empresa'] ?? 'Empresa'} • ${data['status'] ?? 'status'}',
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'Últimos usuários',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 12),
-              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: FirebaseFirestore.instance
-                    .collection('users')
-                    .limit(20)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  final docs = snapshot.data?.docs ?? [];
-
-                  if (docs.isEmpty) {
-                    return const Text('Nenhum usuário encontrado.');
-                  }
-
-                  return Column(
-                    children: docs.map((doc) {
-                      final data = doc.data();
-
-                      return Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.person_rounded),
-                          title: Text(data['name']?.toString() ?? 'Usuário'),
-                          subtitle: Text(data['email']?.toString() ?? doc.id),
-                          trailing: Text(data['role']?.toString() ?? ''),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  ConsumerState<AdminDashboardPage> createState() => _AdminDashboardPageState();
 }
 
-class _AdminStatCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
+class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
+  late Future<List<int>> _numeros;
+  late Stream<QuerySnapshot<Map<String, dynamic>>> _vagas;
 
-  const _AdminStatCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  void _carregar() {
+    final db = ref.read(firestoreProvider);
+    Future<int> contar(Query<Map<String, dynamic>> q) async =>
+        (await q.count().get()).count ?? 0;
+    _numeros = Future.wait([
+      contar(db.collection('users').where('role', isEqualTo: 'freelancer')),
+      contar(db.collection('users').where('role', isEqualTo: 'company')),
+      contar(db.collection('vagas')),
+      contar(db.collection('vagas').where('status', isEqualTo: 'ativa')),
+    ]);
+    _vagas = db
+        .collection('vagas')
+        .orderBy('createdAt', descending: true)
+        .limit(20)
+        .snapshots();
+  }
+
+  Future<void> _sair() async {
+    await ref.read(authRepositoryProvider).signOut();
+    if (mounted) context.go('/login');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.22)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: colorScheme.primary),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: const BrandLogo(height: 30),
+        actions: [
+          TextButton.icon(
+            onPressed: _sair,
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text('Sair'),
           ),
-          Text(
-            title,
-            style: TextStyle(
-              color: colorScheme.onSurface.withValues(alpha: 0.62),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          const SizedBox(width: 8),
         ],
+      ),
+      body: MaxWidthBody(
+        child: ListView(
+          padding: pagePadding(context),
+          children: [
+            const PageHeader(
+              title: 'Administração',
+              subtitle: 'Visão geral do uso da plataforma (somente leitura).',
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            FutureBuilder<List<int>>(
+              future: _numeros,
+              builder: (context, snap) {
+                if (snap.hasError) {
+                  return ErrorState(
+                    message: 'Não foi possível contar os registros.',
+                    onRetry: () => setState(_carregar),
+                  );
+                }
+                final n = snap.data;
+                String v(int i) => n == null ? '–' : '${n[i]}';
+                return LayoutBuilder(
+                  builder: (context, c) {
+                    final cols = c.maxWidth >= 760 ? 4 : 2;
+                    final w = (c.maxWidth - 12 * (cols - 1)) / cols;
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        for (final t in [
+                          StatTile(
+                            label: 'Freelancers',
+                            value: v(0),
+                            icon: Icons.badge_outlined,
+                          ),
+                          StatTile(
+                            label: 'Empresas',
+                            value: v(1),
+                            icon: Icons.storefront_outlined,
+                            accent: AppColors.charcoal,
+                          ),
+                          StatTile(
+                            label: 'Vagas publicadas',
+                            value: v(2),
+                            icon: Icons.work_outline_rounded,
+                            accent: AppColors.info,
+                          ),
+                          StatTile(
+                            label: 'Vagas abertas',
+                            value: v(3),
+                            icon: Icons.radio_button_checked_rounded,
+                            accent: AppColors.success,
+                          ),
+                        ])
+                          SizedBox(width: w, child: t),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            const SectionTitle(title: 'Últimas vagas'),
+            const SizedBox(height: AppSpacing.md),
+            StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: _vagas,
+              builder: (context, snap) {
+                if (snap.hasError) {
+                  return const ErrorState(
+                    message: 'Não foi possível carregar as vagas.',
+                  );
+                }
+                if (!snap.hasData) return const LoadingCards(count: 3, height: 64);
+                final vagas = snap.data!.docs.map(VagaModel.fromDoc).toList();
+                if (vagas.isEmpty) {
+                  return const EmptyState(
+                    icon: Icons.work_off_outlined,
+                    title: 'Nenhuma vaga publicada',
+                  );
+                }
+                return AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < vagas.length; i++) ...[
+                        if (i > 0) const Divider(),
+                        ListTile(
+                          leading: Icon(jobCategoryIcon(vagas[i].tipo)),
+                          title: Text(vagas[i].titulo),
+                          subtitle: Text(
+                            [vagas[i].empresa, vagas[i].data]
+                                .where((t) => t.isNotEmpty)
+                                .join(', '),
+                          ),
+                          trailing: StatusBadge(status: vagas[i].status),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

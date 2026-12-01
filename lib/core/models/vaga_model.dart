@@ -37,7 +37,34 @@ class VagaModel {
     required this.updatedAt,
   });
 
+  /// Categorias oferecidas no cadastro e nos filtros de vagas.
+  static const List<String> categorias = [
+    'Garçom',
+    'Auxiliar',
+    'Pizzaiolo',
+    'Barista',
+    'Chapeiro',
+    'Atendente',
+    'Outro',
+  ];
+
   bool get isAtiva => status == 'ativa';
+
+  /// Converte a data da vaga ("dd/mm/aaaa") em DateTime. Retorna null se o
+  /// texto estiver em outro formato (vagas antigas tinham texto livre).
+  static DateTime? parseData(String texto) {
+    final match = RegExp(
+      r'^(\d{1,2})/(\d{1,2})/(\d{4})$',
+    ).firstMatch(texto.trim());
+    if (match == null) return null;
+    final dia = int.parse(match.group(1)!);
+    final mes = int.parse(match.group(2)!);
+    final ano = int.parse(match.group(3)!);
+    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+    final date = DateTime(ano, mes, dia);
+    if (date.month != mes) return null;
+    return date;
+  }
 
   bool get hasLocation => lat != null && lng != null;
 

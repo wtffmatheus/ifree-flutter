@@ -36,6 +36,20 @@ class AppValidators {
     return null;
   }
 
+  static String? password(String? value) {
+    final text = value ?? '';
+
+    if (text.isEmpty) {
+      return 'Crie uma senha.';
+    }
+
+    if (text.length < 6) {
+      return 'A senha precisa ter pelo menos 6 caracteres.';
+    }
+
+    return null;
+  }
+
   static String? phone(String? value) {
     final text = value?.replaceAll(RegExp(r'\D'), '') ?? '';
 

@@ -1,539 +1,296 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/models/vaga_model.dart';
+import '../../../core/providers/app_providers.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/responsive.dart';
-import '../../jobs/data/vaga_repository.dart';
 
-class FreelancerDashboard extends StatefulWidget {
+/// Início do freelancer: resumo das candidaturas, próximos trabalhos,
+/// atalhos por categoria e vagas recentes.
+class FreelancerDashboard extends ConsumerStatefulWidget {
   const FreelancerDashboard({super.key});
 
   @override
-  State<FreelancerDashboard> createState() => _FreelancerDashboardState();
+  ConsumerState<FreelancerDashboard> createState() =>
+      _FreelancerDashboardState();
 }
 
-class _FreelancerDashboardState extends State<FreelancerDashboard> {
-  final VagaRepository _repository = VagaRepository();
+class _FreelancerDashboardState extends ConsumerState<FreelancerDashboard> {
+  late Stream<List<VagaModel>> _vagas;
+  Stream<QuerySnapshot<Map<String, dynamic>>>? _candidaturas;
 
-  User? get _user => FirebaseAuth.instance.currentUser;
+  @override
+  void initState() {
+    super.initState();
+    _subscribe();
+  }
+
+  // Os streams são criados uma vez (e não a cada build) para não reabrir
+  // a consulta no Firestore toda vez que a tela redesenha.
+  void _subscribe() {
+    final repo = ref.read(vagaRepositoryProvider);
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    _vagas = repo.watchVagasAtivas();
+    _candidaturas = user == null
+        ? null
+        : repo.watchMinhasCandidaturas(user.uid);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final user = _user;
+    final user = ref.watch(firebaseAuthProvider).currentUser;
+    final profile = ref.watch(currentUserDataProvider).value;
+    final name = (profile?['name'] ?? user?.displayName ?? '').toString();
+    final firstName = name.trim().split(' ').first;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('iFree'),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/notifications'),
-            icon: const Icon(Icons.notifications_rounded),
-            tooltip: 'Notificações',
-          ),
-          IconButton(
-            onPressed: () => context.go('/freelancer/profile'),
-            icon: const Icon(Icons.person_rounded),
-            tooltip: 'Perfil',
-          ),
-        ],
-      ),
-      body: StreamBuilder<List<VagaModel>>(
-        stream: _repository.watchVagasAtivas(),
-        builder: (context, vagasSnapshot) {
-          final loadingVagas =
-              vagasSnapshot.connectionState == ConnectionState.waiting;
-          final vagas = vagasSnapshot.data ?? [];
-          final recentes = vagas.take(4).toList();
+    return StreamBuilder<List<VagaModel>>(
+      stream: _vagas,
+      builder: (context, vagasSnap) {
+        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: _candidaturas,
+          builder: (context, candSnap) {
+            final vagas = vagasSnap.data ?? const <VagaModel>[];
+            final candidaturas = (candSnap.data?.docs ?? const [])
+                .map((d) => d.data())
+                .toList();
+            int count(String s) =>
+                candidaturas.where((c) => c['status'] == s).length;
+            final aprovadas = candidaturas
+                .where((c) => c['status'] == 'aprovado')
+                .toList();
 
-          return StreamBuilder(
-            stream: user == null
-                ? const Stream.empty()
-                : _repository.watchMinhasCandidaturas(user.uid),
-            builder: (context, jobsSnapshot) {
-              final candidaturas = jobsSnapshot.data?.docs ?? [];
-
-              final aprovados = candidaturas.where((doc) {
-                return doc.data()['status']?.toString() == 'aprovado';
-              }).length;
-
-              final emAnalise = candidaturas.where((doc) {
-                return doc.data()['status']?.toString() == 'em_analise';
-              }).length;
-
-              final recusados = candidaturas.where((doc) {
-                return doc.data()['status']?.toString() == 'recusado';
-              }).length;
-
-              return RefreshIndicator(
-                onRefresh: () async => setState(() {}),
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    _WelcomeCard(
-                      name: user?.displayName?.trim().isNotEmpty == true
-                          ? user!.displayName!.trim()
-                          : 'Freelancer',
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _StatCard(
-                            title: 'Vagas',
-                            value: vagas.length.toString(),
-                            icon: Icons.work_rounded,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _StatCard(
-                            title: 'Candidaturas',
-                            value: candidaturas.length.toString(),
-                            icon: Icons.assignment_turned_in_rounded,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _StatCard(
-                            title: 'Aprovados',
-                            value: aprovados.toString(),
-                            icon: Icons.check_circle_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _MiniStatusCard(
-                            title: 'Em análise',
-                            value: emAnalise.toString(),
-                            icon: Icons.hourglass_top_rounded,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _MiniStatusCard(
-                            title: 'Recusados',
-                            value: recusados.toString(),
-                            icon: Icons.cancel_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () => context.go('/freelancer/search'),
-                            icon: const Icon(Icons.search_rounded),
-                            label: const Text('Buscar vagas'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => context.go('/freelancer/my-jobs'),
-                            icon: const Icon(Icons.list_alt_rounded),
-                            label: const Text('Meus Jobs'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 22),
-                    const Text(
-                      'Categorias rápidas',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
+            return RefreshIndicator(
+              onRefresh: () async => setState(_subscribe),
+              child: ListView(
+                padding: pagePadding(context),
+                children: [
+                  PageHeader(
+                    title: firstName.isEmpty ? 'Olá!' : 'Olá, $firstName',
+                    subtitle:
+                        'Veja as diárias abertas e o andamento das suas candidaturas.',
+                    actions: [
+                      FilledButton.icon(
+                        onPressed: () => context.go('/freelancer/search'),
+                        icon: const Icon(Icons.search_rounded),
+                        label: const Text('Buscar vagas'),
                       ),
+                    ],
+                  ),
+                  if (profile != null && profile['profileComplete'] != true) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    _ProfileNudge(
+                      onTap: () => context.go('/freelancer/profile'),
                     ),
-                    const SizedBox(height: 12),
-                    const _CategoryGrid(),
-                    const SizedBox(height: 22),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Vagas recentes',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go('/freelancer/search'),
-                          child: const Text('Ver todas'),
-                        ),
-                      ],
+                  ],
+                  const SizedBox(height: AppSpacing.xl),
+                  _StatsGrid(
+                    tiles: [
+                      StatTile(
+                        label: 'Vagas abertas',
+                        value: vagasSnap.hasData ? '${vagas.length}' : '–',
+                        icon: Icons.work_outline_rounded,
+                      ),
+                      StatTile(
+                        label: 'Em análise',
+                        value: '${count('em_analise')}',
+                        icon: Icons.schedule_rounded,
+                        accent: AppColors.warning,
+                      ),
+                      StatTile(
+                        label: 'Aprovadas',
+                        value: '${count('aprovado')}',
+                        icon: Icons.check_circle_outline_rounded,
+                        accent: AppColors.success,
+                      ),
+                      StatTile(
+                        label: 'Concluídos',
+                        value: '${count('concluido')}',
+                        icon: Icons.task_alt_rounded,
+                        accent: AppColors.info,
+                      ),
+                    ],
+                  ),
+                  if (aprovadas.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    SectionTitle(
+                      title: 'Próximos trabalhos',
+                      actionLabel: 'Ver candidaturas',
+                      onAction: () => context.go('/freelancer/my-jobs'),
                     ),
-                    const SizedBox(height: 10),
-                    if (loadingVagas)
-                      const _LoadingList()
-                    else if (recentes.isEmpty)
-                      const _EmptyState()
-                    else
-                      ResponsiveCardGrid(
-                        spacing: 12,
-                        children: [
-                          for (final vaga in recentes)
-                            _RecentJobCard(vaga: vaga),
-                        ],
+                    const SizedBox(height: AppSpacing.md),
+                    for (final c in aprovadas.take(3))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _UpcomingJob(data: c),
                       ),
                   ],
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _WelcomeCard extends StatelessWidget {
-  final String name;
-
-  const _WelcomeCard({required this.name});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colorScheme.primary,
-            colorScheme.primary.withValues(alpha: 0.78),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Icon(
-              Icons.handshake_rounded,
-              color: Colors.white,
-              size: 30,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Olá, $name',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
+                  const SizedBox(height: AppSpacing.xl),
+                  const SectionTitle(title: 'Buscar por função'),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final categoria in VagaModel.categorias)
+                        if (categoria != 'Outro')
+                          ActionChip(
+                            avatar: Icon(jobCategoryIcon(categoria), size: 18),
+                            label: Text(categoria),
+                            onPressed: () => context.go(
+                              Uri(
+                                path: '/freelancer/search',
+                                queryParameters: {'tipo': categoria},
+                              ).toString(),
+                            ),
+                          ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Acompanhe vagas, candidaturas e aprovações.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.86),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: AppSpacing.xl),
+                  SectionTitle(
+                    title: 'Vagas recentes',
+                    actionLabel: 'Ver todas',
+                    onAction: () => context.go('/freelancer/search'),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-
-  const _StatCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: colorScheme.primary),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurface.withValues(alpha: 0.62),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniStatusCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-
-  const _MiniStatusCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: colorScheme.primary),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-            ),
-          ),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid();
-
-  static const categories = [
-    ('Garçom', Icons.room_service_rounded),
-    ('Cozinha', Icons.soup_kitchen_rounded),
-    ('Pizzaiolo', Icons.local_pizza_rounded),
-    ('Barista', Icons.coffee_rounded),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GridView.builder(
-      itemCount: categories.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 260,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        mainAxisExtent: 64,
-      ),
-      itemBuilder: (context, index) {
-        final item = categories[index];
-
-        return InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => context.go('/freelancer/search'),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: colorScheme.outline.withValues(alpha: 0.2),
+                  const SizedBox(height: AppSpacing.md),
+                  if (vagasSnap.hasError)
+                    ErrorState(
+                      message: 'Não foi possível carregar as vagas.',
+                      onRetry: () => setState(_subscribe),
+                    )
+                  else if (!vagasSnap.hasData)
+                    const LoadingCards(count: 2, height: 150)
+                  else if (vagas.isEmpty)
+                    const EmptyState(
+                      icon: Icons.work_off_outlined,
+                      title: 'Nenhuma vaga aberta agora',
+                      message:
+                          'Quando uma empresa publicar uma diária, ela aparece aqui.',
+                    )
+                  else
+                    ResponsiveCardGrid(
+                      children: [
+                        for (final vaga in vagas.take(6))
+                          JobCard(
+                            vaga: vaga,
+                            onTap: () =>
+                                context.go('/freelancer/vaga/${vaga.id}'),
+                          ),
+                      ],
+                    ),
+                ],
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(item.$2, color: colorScheme.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    item.$1,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-          ),
+            );
+          },
         );
       },
     );
   }
 }
 
-class _RecentJobCard extends StatelessWidget {
-  final VagaModel vaga;
+class _StatsGrid extends StatelessWidget {
+  final List<Widget> tiles;
 
-  const _RecentJobCard({required this.vaga});
+  const _StatsGrid({required this.tiles});
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: () => context.go('/freelancer/search'),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: colorScheme.outline.withValues(alpha: 0.22),
-          ),
-        ),
-        child: Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 760 ? 4 : 2;
+        const gap = 12.0;
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(Icons.work_rounded, color: colorScheme.primary),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    vaga.titulo,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${vaga.empresa} • ${vaga.local}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colorScheme.onSurface.withValues(alpha: 0.62),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              'R\$ ${vaga.valor}',
-              style: TextStyle(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
+            for (final t in tiles) SizedBox(width: width, child: t),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-class _LoadingList extends StatelessWidget {
-  const _LoadingList();
+class _ProfileNudge extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _ProfileNudge({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: List.generate(
-        3,
-        (index) => Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          height: 82,
-          decoration: BoxDecoration(
-            color: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.22)),
-      ),
-      child: Column(
+    final theme = Theme.of(context);
+    return AppCard(
+      onTap: onTap,
+      color: theme.colorScheme.primaryContainer,
+      child: Row(
         children: [
-          Icon(Icons.work_off_outlined, size: 46, color: colorScheme.primary),
-          const SizedBox(height: 10),
-          const Text(
-            'Nenhuma vaga ativa agora',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Quando empresas publicarem vagas, elas aparecerão aqui.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colorScheme.onSurface.withValues(alpha: 0.64),
+          Icon(Icons.account_circle_outlined, color: theme.colorScheme.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Complete seu perfil', style: theme.textTheme.titleSmall),
+                Text(
+                  'Cidade, telefone e habilidades ajudam a empresa a escolher você.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
             ),
           ),
+          Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary),
+        ],
+      ),
+    );
+  }
+}
+
+class _UpcomingJob extends StatelessWidget {
+  final Map<String, dynamic> data;
+
+  const _UpcomingJob({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final vagaId = data['vagaId']?.toString() ?? '';
+    return AppCard(
+      padding: const EdgeInsets.all(12),
+      onTap: vagaId.isEmpty
+          ? null
+          : () => context.go('/freelancer/vaga/$vagaId'),
+      child: Row(
+        children: [
+          DateBlock(data: data['data']?.toString() ?? '', size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  data['titulo']?.toString() ?? 'Vaga',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+                Text(
+                  [
+                    data['empresa']?.toString() ?? '',
+                    data['horario']?.toString() ?? '',
+                  ].where((t) => t.isNotEmpty).join(', '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const StatusBadge(status: 'aprovado'),
         ],
       ),
     );

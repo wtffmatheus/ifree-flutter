@@ -5,10 +5,13 @@ import '../../notifications/data/notification_repository.dart';
 
 class VagaRepository {
   final FirebaseFirestore _db;
-  final NotificationRepository _notifications = NotificationRepository();
+  final NotificationRepository _notifications;
 
   VagaRepository({FirebaseFirestore? db})
-    : _db = db ?? FirebaseFirestore.instance;
+    : _db = db ?? FirebaseFirestore.instance,
+      _notifications = NotificationRepository(
+        db: db ?? FirebaseFirestore.instance,
+      );
 
   CollectionReference<Map<String, dynamic>> get _vagasRef {
     return _db.collection('vagas');
@@ -74,6 +77,27 @@ class VagaRepository {
 
       return vagas;
     });
+  }
+
+  /// Uma vaga em tempo real (null se não existir).
+  Stream<VagaModel?> watchVaga(String vagaId) {
+    return _vagasRef.doc(vagaId).snapshots().map((doc) {
+      return doc.exists ? VagaModel.fromDoc(doc) : null;
+    });
+  }
+
+  /// A candidatura do freelancer para uma vaga (null se ainda não se candidatou).
+  Stream<Map<String, dynamic>?> watchMinhaCandidatura({
+    required String freelancerId,
+    required String vagaId,
+  }) {
+    return _db
+        .collection('users')
+        .doc(freelancerId)
+        .collection('candidaturas_index')
+        .doc(vagaId)
+        .snapshots()
+        .map((doc) => doc.data());
   }
 
   Future<VagaModel?> getVagaById(String vagaId) async {

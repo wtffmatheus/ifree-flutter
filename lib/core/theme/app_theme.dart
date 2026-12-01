@@ -1,342 +1,290 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
+/// Medidas usadas em todo o app, para manter o mesmo ritmo visual.
+class AppSpacing {
+  AppSpacing._();
+
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+
+  static const double radiusSm = 10;
+  static const double radius = 14;
+  static const double radiusLg = 20;
+}
+
 class AppTheme {
-  // ── Freelancer Light ──────────────────────────────────────────────────────
-  static ThemeData get freelancerLight => _build(
-    seed: AppColors.freelancerPrimary,
-    brightness: Brightness.light,
-    scaffold: AppColors.bgLight,
-    card: AppColors.bgCardLight,
-    surface: AppColors.bgCardLight,
-  );
+  AppTheme._();
 
-  // ── Freelancer Dark ───────────────────────────────────────────────────────
-  static ThemeData get freelancerDark => _build(
-    seed: AppColors.freelancerPrimary,
-    brightness: Brightness.dark,
-    scaffold: AppColors.bgDark,
-    card: AppColors.bgCardDark,
-    surface: AppColors.bgCardDark,
-  );
+  static ThemeData get light => _build(Brightness.light);
+  static ThemeData get dark => _build(Brightness.dark);
 
-  // ── Company Light ─────────────────────────────────────────────────────────
-  static ThemeData get companyLight => _build(
-    seed: AppColors.companyPrimary,
-    brightness: Brightness.light,
-    scaffold: AppColors.bgLight,
-    card: AppColors.bgCardLight,
-    surface: AppColors.bgCardLight,
-  );
-
-  // ── Company Dark ──────────────────────────────────────────────────────────
-  static ThemeData get companyDark => _build(
-    seed: AppColors.companyPrimary,
-    brightness: Brightness.dark,
-    scaffold: AppColors.bgDark,
-    card: AppColors.bgCardDark,
-    surface: AppColors.bgCardDark,
-  );
-
-  static ThemeData _build({
-    required Color seed,
-    required Brightness brightness,
-    required Color scaffold,
-    required Color card,
-    required Color surface,
-  }) {
+  static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
+
+    final primary = isDark ? AppColors.redOnDark : AppColors.red;
+    final background = isDark
+        ? AppColors.darkBackground
+        : AppColors.background;
+    final surface = isDark ? AppColors.darkSurface : AppColors.surface;
+    final surfaceMuted = isDark
+        ? AppColors.darkSurfaceMuted
+        : AppColors.surfaceMuted;
+    final border = isDark ? AppColors.darkBorder : AppColors.border;
     final textPrimary = isDark
-        ? AppColors.textPrimaryDark
+        ? AppColors.darkTextPrimary
         : AppColors.textPrimary;
     final textSecondary = isDark
-        ? AppColors.textSecondaryDark
+        ? AppColors.darkTextSecondary
         : AppColors.textSecondary;
-    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
 
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: seed,
+    final colorScheme = ColorScheme(
       brightness: brightness,
+      primary: primary,
+      onPrimary: Colors.white,
+      primaryContainer: isDark ? const Color(0xFF4A1013) : AppColors.redSoft,
+      onPrimaryContainer: isDark ? Colors.white : AppColors.redDark,
+      secondary: isDark ? AppColors.darkTextPrimary : AppColors.charcoal,
+      onSecondary: isDark ? AppColors.charcoal : Colors.white,
+      error: isDark ? const Color(0xFFFF8A80) : AppColors.error,
+      onError: Colors.white,
       surface: surface,
       onSurface: textPrimary,
-    ).copyWith(primary: seed, onPrimary: Colors.white);
+      onSurfaceVariant: textSecondary,
+      surfaceContainerLowest: surface,
+      surfaceContainerLow: surface,
+      surfaceContainer: surfaceMuted,
+      surfaceContainerHigh: surfaceMuted,
+      surfaceContainerHighest: surfaceMuted,
+      outline: border,
+      outlineVariant: border,
+      shadow: Colors.black,
+      inverseSurface: isDark ? AppColors.darkTextPrimary : AppColors.charcoal,
+      onInverseSurface: isDark ? AppColors.charcoal : Colors.white,
+    );
+
+    TextStyle text(double size, FontWeight weight, Color color,
+        {double height = 1.35}) {
+      return TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
+      );
+    }
+
+    final textTheme = TextTheme(
+      displaySmall: text(32, FontWeight.w700, textPrimary, height: 1.15),
+      headlineMedium: text(26, FontWeight.w700, textPrimary, height: 1.2),
+      headlineSmall: text(22, FontWeight.w700, textPrimary, height: 1.25),
+      titleLarge: text(18, FontWeight.w600, textPrimary),
+      titleMedium: text(16, FontWeight.w600, textPrimary),
+      titleSmall: text(14, FontWeight.w600, textPrimary),
+      bodyLarge: text(16, FontWeight.w400, textPrimary, height: 1.5),
+      bodyMedium: text(14, FontWeight.w400, textSecondary, height: 1.5),
+      bodySmall: text(12.5, FontWeight.w400, textSecondary, height: 1.45),
+      labelLarge: text(15, FontWeight.w600, textPrimary),
+      labelMedium: text(13, FontWeight.w500, textSecondary),
+      labelSmall: text(12, FontWeight.w500, textSecondary),
+    );
+
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radius),
+    );
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 14);
+    final buttonText = text(15, FontWeight.w600, Colors.white);
+
+    OutlineInputBorder inputBorder(Color color, [double width = 1]) {
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radius),
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    final filledStyle = FilledButton.styleFrom(
+      backgroundColor: primary,
+      foregroundColor: Colors.white,
+      disabledBackgroundColor: isDark
+          ? AppColors.darkSurfaceMuted
+          : const Color(0xFFE6E6E9),
+      disabledForegroundColor: textSecondary,
+      minimumSize: const Size(64, 48),
+      padding: buttonPadding,
+      shape: buttonShape,
+      textStyle: buttonText,
+      elevation: 0,
+    );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
       brightness: brightness,
-      scaffoldBackgroundColor: scaffold,
+      colorScheme: colorScheme,
       fontFamily: 'Poppins',
-
-      // ── AppBar ────────────────────────────────────────────────────────────
+      scaffoldBackgroundColor: background,
+      textTheme: textTheme,
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      splashFactory: InkSparkle.splashFactory,
+      focusColor: primary.withValues(alpha: 0.14),
+      hoverColor: textPrimary.withValues(alpha: 0.04),
+      dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
+      iconTheme: IconThemeData(color: textSecondary, size: 22),
       appBarTheme: AppBarTheme(
-        backgroundColor: scaffold,
+        backgroundColor: background,
         foregroundColor: textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(
-          color: textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'Poppins',
-        ),
-        iconTheme: IconThemeData(color: textPrimary),
-        actionsIconTheme: IconThemeData(color: textPrimary),
         surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        shape: Border(bottom: BorderSide(color: border, width: 0.5)),
+        centerTitle: false,
+        titleTextStyle: text(18, FontWeight.w600, textPrimary),
       ),
-
-      // ── Cards ─────────────────────────────────────────────────────────────
       cardTheme: CardThemeData(
-        color: card,
+        color: surface,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: border, width: 0.8),
-        ),
         margin: EdgeInsets.zero,
-      ),
-
-      // ── NavigationBar ─────────────────────────────────────────────────────
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark
-            ? const Color(0xF013131A)
-            : AppColors.bgCardLight.withValues(alpha: 0.95),
-        indicatorColor: seed.withValues(alpha: 0.15),
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          side: BorderSide(color: border),
         ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: filledStyle),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: filledStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: textPrimary,
+          minimumSize: const Size(64, 48),
+          padding: buttonPadding,
+          shape: buttonShape,
+          side: BorderSide(color: border, width: 1.2),
+          textStyle: text(15, FontWeight.w600, textPrimary),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: primary,
+          minimumSize: const Size(48, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          shape: buttonShape,
+          textStyle: text(14, FontWeight.w600, primary),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          foregroundColor: textPrimary,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        border: inputBorder(border),
+        enabledBorder: inputBorder(border),
+        disabledBorder: inputBorder(border.withValues(alpha: 0.5)),
+        focusedBorder: inputBorder(primary, 2),
+        errorBorder: inputBorder(colorScheme.error, 1.2),
+        focusedErrorBorder: inputBorder(colorScheme.error, 2),
+        labelStyle: text(14, FontWeight.w400, textSecondary),
+        floatingLabelStyle: text(14, FontWeight.w500, textPrimary),
+        hintStyle: text(14, FontWeight.w400, textSecondary),
+        helperStyle: text(12.5, FontWeight.w400, textSecondary),
+        errorStyle: text(12.5, FontWeight.w500, colorScheme.error),
+        prefixIconColor: textSecondary,
+        suffixIconColor: textSecondary,
+        errorMaxLines: 3,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surface,
+        selectedColor: isDark ? const Color(0xFF4A1013) : AppColors.redSoft,
+        side: BorderSide(color: border),
+        shape: const StadiumBorder(),
+        labelStyle: text(13.5, FontWeight.w500, textPrimary),
+        secondaryLabelStyle: text(13.5, FontWeight.w600, primary),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        showCheckmark: false,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: isDark ? const Color(0xFF4A1013) : AppColors.redSoft,
+        height: 68,
+        elevation: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-            fontFamily: 'Poppins',
-            color: selected ? seed : textSecondary,
+          return text(
+            12,
+            selected ? FontWeight.w600 : FontWeight.w500,
+            selected ? textPrimary : textSecondary,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? seed : textSecondary,
+            color: selected ? primary : textSecondary,
             size: 24,
           );
         }),
-        surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        elevation: 0,
-        height: 68,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
-
-      // ── Inputs ────────────────────────────────────────────────────────────
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: isDark ? const Color(0x0AFFFFFF) : const Color(0x06000000),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: border, width: 0.8),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: border, width: 0.8),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: seed, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-        ),
-        labelStyle: TextStyle(color: textSecondary, fontFamily: 'Poppins'),
-        hintStyle: TextStyle(
-          color: textSecondary.withValues(alpha: 0.5),
-          fontFamily: 'Poppins',
-        ),
-        prefixIconColor: textSecondary,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-      ),
-
-      // ── ElevatedButton ────────────────────────────────────────────────────
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: seed,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          minimumSize: const Size(double.infinity, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Poppins',
-          ),
-        ),
-      ),
-
-      // ── OutlinedButton ───────────────────────────────────────────────────
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: seed,
-          side: BorderSide(color: seed.withValues(alpha: 0.4), width: 1.2),
-          minimumSize: const Size(double.infinity, 52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Poppins',
-          ),
-        ),
-      ),
-
-      // ── TextButton ────────────────────────────────────────────────────────
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: seed,
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Poppins',
-          ),
-        ),
-      ),
-
-      // ── Tabs ─────────────────────────────────────────────────────────────
-      tabBarTheme: TabBarThemeData(
-        labelColor: seed,
-        unselectedLabelColor: textSecondary,
-        indicatorColor: seed,
-        indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: border,
-        labelStyle: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'Poppins',
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          fontFamily: 'Poppins',
-        ),
-      ),
-
-      // ── Chip ─────────────────────────────────────────────────────────────
-      chipTheme: ChipThemeData(
-        backgroundColor: seed.withValues(alpha: 0.1),
-        selectedColor: seed.withValues(alpha: 0.2),
-        labelStyle: TextStyle(color: seed, fontFamily: 'Poppins'),
-        side: BorderSide(color: seed.withValues(alpha: 0.25), width: 0.8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      ),
-
-      // ── SnackBar ─────────────────────────────────────────────────────────
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        backgroundColor: isDark
-            ? const Color(0xFF2A2A38)
-            : const Color(0xFF1A1A2E),
-        contentTextStyle: const TextStyle(
-          color: Colors.white,
-          fontFamily: 'Poppins',
-          fontSize: 13,
+        backgroundColor: AppColors.charcoal,
+        contentTextStyle: text(14, FontWeight.w500, Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radius),
         ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       ),
-
-      // ── Dialog ───────────────────────────────────────────────────────────
       dialogTheme: DialogThemeData(
-        backgroundColor: card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        titleTextStyle: TextStyle(
-          color: textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'Poppins',
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
-        contentTextStyle: TextStyle(
-          color: textSecondary,
-          fontSize: 14,
-          fontFamily: 'Poppins',
+        titleTextStyle: text(19, FontWeight.w600, textPrimary),
+        contentTextStyle: text(14.5, FontWeight.w400, textSecondary, height: 1.5),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
-
-      // ── Divider ───────────────────────────────────────────────────────────
-      dividerTheme: DividerThemeData(color: border, thickness: 0.5),
-
-      textTheme: TextTheme(
-        displayLarge: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w800,
-          color: textPrimary,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Colors.white : null,
         ),
-        displayMedium: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w800,
-          color: textPrimary,
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? primary : null,
         ),
-        headlineLarge: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w700,
-          color: textPrimary,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: AppColors.charcoal,
+          borderRadius: BorderRadius.circular(8),
         ),
-        headlineMedium: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w700,
-          color: textPrimary,
-        ),
-        titleLarge: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w700,
-          color: textPrimary,
-          fontSize: 18,
-        ),
-        titleMedium: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w600,
-          color: textPrimary,
-          fontSize: 16,
-        ),
-        titleSmall: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w600,
-          color: textPrimary,
-          fontSize: 14,
-        ),
-        bodyLarge: TextStyle(
-          fontFamily: 'Poppins',
-          color: textPrimary,
-          fontSize: 15,
-        ),
-        bodyMedium: TextStyle(
-          fontFamily: 'Poppins',
-          color: textSecondary,
-          fontSize: 13,
-        ),
-        bodySmall: TextStyle(
-          fontFamily: 'Poppins',
-          color: textSecondary,
-          fontSize: 12,
-        ),
-        labelLarge: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: textPrimary,
-        ),
+        textStyle: text(12.5, FontWeight.w500, Colors.white),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        },
       ),
     );
   }

@@ -1,259 +1,220 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/providers/app_providers.dart';
+import '../../../core/services/user_role_service.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/responsive.dart';
 import '../data/notification_repository.dart';
 
-class NotificationsPage extends StatefulWidget {
+/// Avisos do usuário (candidaturas, aprovações, conversas). Tocar em um aviso
+/// marca como lido e abre a tela relacionada.
+class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
 
   @override
-  State<NotificationsPage> createState() => _NotificationsPageState();
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
 }
 
-class _NotificationsPageState extends State<NotificationsPage> {
-  final NotificationRepository _repository = NotificationRepository();
-
-  User? get _user => FirebaseAuth.instance.currentUser;
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  Stream<List<AppNotification>>? _stream;
 
   @override
-  Widget build(BuildContext context) {
-    final user = _user;
+  void initState() {
+    super.initState();
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    if (user != null) {
+      _stream = ref
+          .read(notificationRepositoryProvider)
+          .watchNotifications(user.uid);
+    }
+  }
 
-    if (user == null) {
-      return const Scaffold(
-        body: Center(child: Text('Faça login para ver suas notificações.')),
+  void _abrir(AppNotification n) {
+    final user = ref.read(firebaseAuthProvider).currentUser;
+    if (user == null) return;
+    if (!n.read) {
+      ref
+          .read(notificationRepositoryProvider)
+          .markAsRead(uid: user.uid, notificationId: n.id);
+    }
+    final empresa =
+        UserRoleService.normalize(UserRoleService.cachedRole) == 'company';
+    if (n.conversationId != null && n.conversationId!.isNotEmpty) {
+      context.go(
+        Uri(
+          path: '/chat',
+          queryParameters: {'conversationId': n.conversationId!},
+        ).toString(),
+      );
+    } else if (n.vagaId != null && n.vagaId!.isNotEmpty) {
+      context.go(
+        empresa
+            ? '/company/candidates/${n.vagaId}'
+            : '/freelancer/vaga/${n.vagaId}',
       );
     }
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notificações'),
-        centerTitle: false,
-        actions: [
-          TextButton(
-            onPressed: () => _repository.markAllAsRead(user.uid),
-            child: const Text('Ler todas'),
-          ),
-        ],
-      ),
-      body: StreamBuilder<List<AppNotification>>(
-        stream: _repository.watchNotifications(user.uid),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const _LoadingList();
-          }
-
-          if (snapshot.hasError) {
-            return const _EmptyState(
-              icon: Icons.error_outline_rounded,
-              title: 'Não foi possível carregar',
-              message: 'Tente novamente em alguns instantes.',
-            );
-          }
-
-          final notifications = snapshot.data ?? [];
-
-          if (notifications.isEmpty) {
-            return const _EmptyState(
-              icon: Icons.notifications_none_rounded,
-              title: 'Nenhuma notificação',
-              message: 'Atualizações de candidaturas aparecerão aqui.',
-            );
-          }
-
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: notifications.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final notification = notifications[index];
-
-              return _NotificationCard(
-                notification: notification,
-                onTap: () {
-                  _repository.markAsRead(
-                    uid: user.uid,
-                    notificationId: notification.id,
-                  );
-                },
-              );
-            },
-          );
-        },
-      ),
-    );
   }
-}
-
-class _NotificationCard extends StatelessWidget {
-  final AppNotification notification;
-  final VoidCallback onTap;
-
-  const _NotificationCard({required this.notification, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final user = ref.watch(firebaseAuthProvider).currentUser;
 
-    final color = switch (notification.type) {
-      'aprovado' => Colors.green,
-      'recusado' => Colors.red,
-      'candidatura' => Colors.orange,
-      _ => colorScheme.primary,
-    };
+    return StreamBuilder<List<AppNotification>>(
+      stream: _stream,
+      builder: (context, snap) {
+        final lista = snap.data ?? const <AppNotification>[];
+        final naoLidas = lista.where((n) => !n.read).length;
 
-    final icon = switch (notification.type) {
-      'aprovado' => Icons.check_circle_rounded,
-      'recusado' => Icons.cancel_rounded,
-      'candidatura' => Icons.person_add_alt_1_rounded,
-      _ => Icons.notifications_rounded,
-    };
+        final wide = Breakpoints.isWide(context);
+        final empresa =
+            UserRoleService.normalize(UserRoleService.cachedRole) == 'company';
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: notification.read
-              ? colorScheme.surface
-              : colorScheme.primary.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: notification.read
-                ? colorScheme.outline.withValues(alpha: 0.18)
-                : colorScheme.primary.withValues(alpha: 0.24),
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        final lista0 = ListView(
+          padding: pagePadding(context),
           children: [
-            CircleAvatar(
-              backgroundColor: color.withValues(alpha: 0.12),
-              child: Icon(icon, color: color),
+            PageHeader(
+              title: wide ? 'Notificações' : 'Seus avisos',
+              subtitle: naoLidas == 0
+                  ? 'Você está em dia.'
+                  : naoLidas == 1
+                  ? '1 aviso não lido'
+                  : '$naoLidas avisos não lidos',
+              actions: [
+                if (naoLidas > 0 && user != null)
+                  OutlinedButton.icon(
+                    onPressed: () => ref
+                        .read(notificationRepositoryProvider)
+                        .markAllAsRead(user.uid),
+                    icon: const Icon(Icons.done_all_rounded),
+                    label: const Text('Marcar todas como lidas'),
+                  ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    notification.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    notification.message,
-                    style: TextStyle(
-                      height: 1.35,
-                      color: colorScheme.onSurface.withValues(alpha: 0.72),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _dateText(notification.createdAt),
-                    style: TextStyle(
-                      color: colorScheme.onSurface.withValues(alpha: 0.52),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (!notification.read)
-              Container(
-                width: 9,
-                height: 9,
-                decoration: BoxDecoration(
-                  color: colorScheme.primary,
-                  shape: BoxShape.circle,
+            const SizedBox(height: AppSpacing.lg),
+            if (snap.hasError)
+              const ErrorState(message: 'Não foi possível carregar os avisos.')
+            else if (!snap.hasData && _stream != null)
+              const LoadingCards(count: 4, height: 76)
+            else if (lista.isEmpty)
+              const EmptyState(
+                icon: Icons.notifications_none_rounded,
+                title: 'Nenhum aviso ainda',
+                message:
+                    'Candidaturas, aprovações e conversas novas aparecem aqui.',
+              )
+            else
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < lista.length; i++) ...[
+                      if (i > 0) const Divider(),
+                      _NotificationTile(
+                        notification: lista[i],
+                        onTap: () => _abrir(lista[i]),
+                      ),
+                    ],
+                  ],
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
+        );
 
-  String _dateText(DateTime? date) {
-    if (date == null) return 'Agora';
-
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-
-    return '$day/$month às $hour:$minute';
-  }
-}
-
-class _LoadingList extends StatelessWidget {
-  const _LoadingList();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: List.generate(
-        5,
-        (index) => Container(
-          height: 92,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(20),
+        // No celular a página abre sem o menu inferior, então tem barra
+        // própria com o botão de voltar.
+        if (wide) return lista0;
+        return Scaffold(
+          appBar: AppBar(
+            leading: BackTo(empresa ? '/company' : '/freelancer'),
+            title: const Text('Notificações'),
           ),
-        ),
-      ),
+          body: lista0,
+        );
+      },
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String message;
+class _NotificationTile extends StatelessWidget {
+  final AppNotification notification;
+  final VoidCallback onTap;
 
-  const _EmptyState({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
+  const _NotificationTile({required this.notification, required this.onTap});
+
+  IconData get _icon => switch (notification.type) {
+    'candidatura' => Icons.person_add_alt_1_rounded,
+    'aprovado' => Icons.check_circle_rounded,
+    'recusado' => Icons.cancel_rounded,
+    'concluido' => Icons.task_alt_rounded,
+    'cancelada' => Icons.undo_rounded,
+    'mensagem' => Icons.forum_rounded,
+    _ => Icons.notifications_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final n = notification;
+    final cor = n.type == 'candidatura' || n.type == 'mensagem'
+        ? theme.colorScheme.primary
+        : StatusInfo.of(n.type).color;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(26),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: colorScheme.primary, size: 54),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              style: TextStyle(
-                color: colorScheme.onSurface.withValues(alpha: 0.64),
-                fontWeight: FontWeight.w600,
+    return Semantics(
+      label: n.read ? null : 'Não lida',
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: cor.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(_icon, color: cor, size: 20),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      n.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: n.read ? FontWeight.w500 : FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(n.message, style: theme.textTheme.bodyMedium),
+                    if (n.createdAt != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        formatRelative(n.createdAt!),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (!n.read)
+                Container(
+                  margin: const EdgeInsets.only(left: 8, top: 6),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

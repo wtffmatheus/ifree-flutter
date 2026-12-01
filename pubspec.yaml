@@ -1,5 +1,5 @@
 name: ifree_app
-description: Plataforma premium de conexão entre Freelancers e Restaurantes
+description: iFree, plataforma que conecta freelancers a restaurantes e empresas para vagas de diária.
 publish_to: 'none'
 version: 2.0.0+1
 
@@ -21,34 +21,30 @@ dependencies:
   # Navegação
   go_router: ^14.2.7
 
-  # UI / Animações
-  flutter_animate: ^4.5.0
-  shimmer: ^3.0.0
-  cached_network_image: ^3.3.1
-  flutter_rating_bar: ^4.0.1
-
   # Localização / GPS
   geolocator: ^13.0.1
-  geocoding: ^3.0.0
 
   # Estado
   flutter_riverpod: ^2.6.1
-  riverpod: ^2.6.1
-  state_notifier: ^1.0.0
 
   # Utilitários
   shared_preferences: ^2.3.2
-  intl: ^0.19.0
-  url_launcher: ^6.3.0
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^4.0.0
+  fake_cloud_firestore: ^3.1.0
+  firebase_auth_mocks: ^0.14.2
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/images/
 
   fonts:
     - family: Poppins

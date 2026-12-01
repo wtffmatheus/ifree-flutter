@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/services/user_role_service.dart';
@@ -7,7 +8,7 @@ import '../../../core/services/user_role_service.dart';
 class AuthRepository {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
-  final GoogleSignIn _googleSignIn;
+  final GoogleSignIn? _googleSignInOverride;
 
   AuthRepository({
     FirebaseAuth? auth,
@@ -15,7 +16,11 @@ class AuthRepository {
     GoogleSignIn? googleSignIn,
   }) : _auth = auth ?? FirebaseAuth.instance,
        _db = db ?? FirebaseFirestore.instance,
-       _googleSignIn = googleSignIn ?? GoogleSignIn();
+       _googleSignInOverride = googleSignIn;
+
+  // Criado só quando o login com Google é usado.
+  late final GoogleSignIn _googleSignIn =
+      _googleSignInOverride ?? GoogleSignIn();
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
@@ -72,23 +77,25 @@ class AuthRepository {
   Future<UserCredential> signInWithGoogle({
     String defaultRole = 'freelancer',
   }) async {
-    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    final UserCredential userCredential;
 
-    if (googleUser == null) {
-      throw Exception('Login cancelado pelo usuário.');
+    if (kIsWeb) {
+      // No navegador, o próprio Firebase abre a janela do Google.
+      userCredential = await _auth.signInWithPopup(GoogleAuthProvider());
+    } else {
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+
+      if (googleUser == null) {
+        throw Exception('Login cancelado pelo usuário.');
+      }
+
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      userCredential = await _auth.signInWithCredential(credential);
     }
-
-    final GoogleSignInAuthentication googleAuth =
-        await googleUser.authentication;
-
-    final OAuthCredential credential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );
-
-    final UserCredential userCredential = await _auth.signInWithCredential(
-      credential,
-    );
 
     final user = userCredential.user;
 
@@ -168,10 +175,17 @@ class AuthRepository {
   }
 
   Future<void> signOut() async {
-    try {
-      await _googleSignIn.signOut();
-    } catch (_) {
-      // Ignora erro caso o usuário não tenha logado com Google.
+    final usouGoogle =
+        _auth.currentUser?.providerData.any(
+          (p) => p.providerId == 'google.com',
+        ) ??
+        false;
+    if (usouGoogle && !kIsWeb) {
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {
+        // Se o Google já tiver encerrado a sessão, segue com o logout.
+      }
     }
 
     UserRoleService.cachedRole = null;

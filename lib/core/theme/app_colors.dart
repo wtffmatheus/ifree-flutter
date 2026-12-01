@@ -1,44 +1,44 @@
 import 'package:flutter/material.dart';
 
+/// Paleta do iFree, tirada da logo oficial (public/logo-ifree.png):
+/// vermelho da marca, preto carvão e fundos brancos/neutros.
 class AppColors {
-  // ── Freelancer (vermelho premium) ─────────────────────────────────────────
-  static const Color freelancerPrimary = Color(0xFFE63946);
-  static const Color freelancerSecondary = Color(0xFFFF6B6B);
-  static const Color freelancerDark = Color(0xFFC1121F);
+  AppColors._();
 
-  // ── Company (azul profissional) ───────────────────────────────────────────
-  static const Color companyPrimary = Color(0xFF1D3557);
-  static const Color companySecondary = Color(0xFF457B9D);
-  static const Color companyAccent = Color(0xFFA8DADC);
+  // Marca
+  static const Color red = Color(0xFFD60A13); // cor principal (logo)
+  static const Color redDark = Color(0xFFA8070F); // hover e pressionado
+  static const Color redSoft = Color(0xFFFDECED); // fundos de destaque
+  static const Color charcoal = Color(0xFF1F1F1F); // textos e painel escuro (logo)
 
-  // ── Status ────────────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF06D6A0);
-  static const Color error = Color(0xFFE63946);
-  static const Color analise = Color(0xFFFF9F1C);
-  static const Color aprovado = Color(0xFF06D6A0);
-  static const Color concluido = Color(0xFF118AB2);
-  static const Color gold = Color(0xFFFFD166);
+  // Fundos e superfícies (tema claro)
+  static const Color background = Color(0xFFF6F6F7);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceMuted = Color(0xFFF0F0F2);
+  static const Color border = Color(0xFFE3E4E7);
 
-  // ── Dark backgrounds ──────────────────────────────────────────────────────
-  static const Color bgDark = Color(0xFF0A0A0F);
-  static const Color bgCardDark = Color(0xFF13131A);
-  static const Color bgCard2Dark = Color(0xFF1C1C26);
-  static const Color borderDark = Color(0x12FFFFFF);
-  static const Color borderHover = Color(0x25FFFFFF);
+  // Textos (tema claro). Todos com contraste AA sobre branco.
+  static const Color textPrimary = charcoal;
+  static const Color textSecondary = Color(0xFF5E6066);
+  static const Color textMuted = Color(0xFF7A7D84);
 
-  // ── Light backgrounds ─────────────────────────────────────────────────────
-  static const Color bgLight = Color(0xFFF4F4F8);
-  static const Color bgCardLight = Color(0xFFFFFFFF);
-  static const Color bgCard2Light = Color(0xFFF0F0F5);
-  static const Color borderLight = Color(0x18000000);
+  // Tema escuro
+  static const Color darkBackground = Color(0xFF161616);
+  static const Color darkSurface = Color(0xFF222222);
+  static const Color darkSurfaceMuted = Color(0xFF2C2C2C);
+  static const Color darkBorder = Color(0xFF3A3A3A);
+  static const Color darkTextPrimary = Color(0xFFF4F4F5);
+  static const Color darkTextSecondary = Color(0xFFB4B6BC);
+  static const Color redOnDark = Color(0xFFFF4D55);
 
-  // ── Texto dark ────────────────────────────────────────────────────────────
-  static const Color textPrimaryDark = Color(0xFFF0F0F5);
-  static const Color textSecondaryDark = Color(0xFF8888A0);
-  static const Color textDimDark = Color(0xFF555565);
-
-  // ── Texto light ───────────────────────────────────────────────────────────
-  static const Color textPrimary = Color(0xFF1A1A2E);
-  static const Color textSecondary = Color(0xFF6C757D);
-  static const Color textDim = Color(0xFFAAAAAA);
+  // Estados. Sempre usados junto com ícone e texto, nunca só pela cor.
+  static const Color success = Color(0xFF1B7A4A);
+  static const Color successSoft = Color(0xFFE7F4EC);
+  static const Color warning = Color(0xFF9A5B00);
+  static const Color warningSoft = Color(0xFFFFF3DC);
+  static const Color error = Color(0xFFB3261E);
+  static const Color errorSoft = Color(0xFFFCE8E6);
+  static const Color info = Color(0xFF2C5BB8);
+  static const Color infoSoft = Color(0xFFE8EFFC);
+  static const Color star = Color(0xFFE5A100);
 }

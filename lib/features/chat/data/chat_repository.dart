@@ -41,10 +41,17 @@ class ChatRepository {
       'vagaTitulo': vagaTitulo,
       'participants': [empresaId, freelancerId],
       'updatedAt': FieldValue.serverTimestamp(),
-      'createdAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
     return conversationId;
+  }
+
+  /// Dados da conversa (participantes, nomes e vaga).
+  Stream<Map<String, dynamic>?> watchConversation(String conversationId) {
+    return _chatsRef
+        .doc(conversationId)
+        .snapshots()
+        .map((doc) => doc.data());
   }
 
   Stream<List<ChatMessage>> watchMessages(String conversationId) {

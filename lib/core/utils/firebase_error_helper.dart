@@ -1,38 +1,43 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+/// Traduz erros do Firebase Authentication para mensagens em português.
+/// Login com dados errados recebe sempre a mesma mensagem, para não revelar
+/// quais e-mails estão cadastrados.
 class FirebaseErrorHelper {
   static String authMessage(Object error) {
     if (error is FirebaseAuthException) {
       switch (error.code) {
         case 'invalid-email':
-          return 'E-mail inválido.';
+          return 'O e-mail informado não é válido.';
         case 'user-disabled':
           return 'Esta conta foi desativada.';
         case 'user-not-found':
-          return 'Usuário não encontrado.';
         case 'wrong-password':
-          return 'Senha incorreta.';
         case 'invalid-credential':
-          return 'E-mail ou senha inválidos.';
+        case 'INVALID_LOGIN_CREDENTIALS':
+          return 'E-mail ou senha incorretos.';
         case 'email-already-in-use':
-          return 'Este e-mail já está em uso.';
+          return 'Este e-mail já tem conta. Entre com ele ou recupere a senha.';
         case 'weak-password':
-          return 'A senha é muito fraca. Use pelo menos 6 caracteres.';
+          return 'Senha fraca. Use pelo menos 6 caracteres.';
         case 'operation-not-allowed':
-          return 'Este método de login não está habilitado no Firebase.';
+          return 'Este tipo de login não está habilitado.';
         case 'network-request-failed':
-          return 'Erro de conexão. Verifique sua internet.';
+          return 'Sem conexão. Verifique sua internet e tente de novo.';
         case 'too-many-requests':
-          return 'Muitas tentativas. Aguarde um pouco e tente novamente.';
+          return 'Muitas tentativas seguidas. Aguarde alguns minutos.';
+        case 'popup-closed-by-user':
+        case 'cancelled-popup-request':
+          return 'Login com Google cancelado.';
+        case 'popup-blocked':
+          return 'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.';
         default:
-          return error.message ?? 'Erro de autenticação.';
+          return 'Não foi possível entrar agora. Tente novamente.';
       }
     }
 
-    final message = error.toString();
-
-    if (message.contains('Login cancelado')) {
-      return 'Login cancelado.';
+    if (error.toString().contains('cancelado')) {
+      return 'Login com Google cancelado.';
     }
 
     return 'Ocorreu um erro inesperado. Tente novamente.';

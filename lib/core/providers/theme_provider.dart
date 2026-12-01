@@ -8,7 +8,7 @@ final themeControllerProvider =
     });
 
 class ThemeController extends StateNotifier<ThemeMode> {
-  ThemeController() : super(ThemeMode.system) {
+  ThemeController() : super(ThemeMode.light) {
     _load();
   }
 
@@ -21,7 +21,8 @@ class ThemeController extends StateNotifier<ThemeMode> {
     state = switch (value) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 
