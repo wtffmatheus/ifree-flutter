@@ -18,6 +18,11 @@ class AuthPage extends ConsumerStatefulWidget {
 
   const AuthPage({super.key, this.initialTab = 0});
 
+  /// Tempo máximo esperando o perfil (users/{uid}) depois do login. Na web, o
+  /// Firestore reabre a conexão quando o usuário muda e, às vezes, a leitura
+  /// demora ou não responde: sem esse limite, o botão ficava girando para sempre.
+  static const limiteCarregarPerfil = Duration(seconds: 10);
+
   @override
   ConsumerState<AuthPage> createState() => _AuthPageState();
 }
@@ -60,7 +65,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
   Future<void> _afterLogin(String uid) async {
     final repo = ref.read(authRepositoryProvider);
-    final role = await repo.getUserRole(uid);
+    final role = await repo
+        .getUserRole(uid)
+        .timeout(AuthPage.limiteCarregarPerfil);
     if (!mounted) return;
     UserRoleService.cachedRole = UserRoleService.normalize(role);
     context.go(UserRoleService.homeFor(role));

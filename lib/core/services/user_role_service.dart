@@ -29,7 +29,8 @@ class UserRoleService {
       final doc = await FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
-          .get();
+          .get()
+          .timeout(const Duration(seconds: 8));
       cachedRole = doc.exists
           ? normalize(doc.data()?['role'] as String?)
           : null;

@@ -1,5 +1,15 @@
 # Registro de alterações
 
+## 01/12/2026: login sem travamento
+
+- A tela de login às vezes ficava congelada com o botão "Entrar" girando. Depois que a senha era aceita, o app
+  lia o perfil (`users/{uid}`) no Firestore sem limite de tempo; na web, essa leitura às vezes demora ou não
+  responde. Agora o login espera no máximo 10 segundos e, se passar disso, mostra "A conexão está lenta e o
+  login não terminou. Tente novamente." e libera o botão (`auth_page.dart`, `firebase_error_helper.dart`).
+- A abertura do app também ganhou limite de tempo (5 s para restaurar a sessão e 8 s para ler o perfil), para a
+  tela de abertura não ficar presa (`main.dart`, `user_role_service.dart`).
+- Teste novo: `test/login_lento_test.dart`.
+
 ## 01/12/2026: reformulação visual e funcional (iFree 2.0)
 
 Identidade visual

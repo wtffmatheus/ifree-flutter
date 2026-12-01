@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Traduz erros do Firebase Authentication para mensagens em português.
@@ -34,6 +36,10 @@ class FirebaseErrorHelper {
         default:
           return 'Não foi possível entrar agora. Tente novamente.';
       }
+    }
+
+    if (error is TimeoutException) {
+      return 'A conexão está lenta e o login não terminou. Tente novamente.';
     }
 
     if (error.toString().contains('cancelado')) {

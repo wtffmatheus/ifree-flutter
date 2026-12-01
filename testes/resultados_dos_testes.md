@@ -12,7 +12,7 @@ enviou e-mail para pessoas reais. Foram três tipos de teste:
 | Comando | Resultado |
 |---|---|
 | `flutter analyze` | Nenhum problema encontrado |
-| `flutter test` | 133 testes aprovados, 0 falhas |
+| `flutter test` | 134 testes aprovados, 0 falhas |
 | `flutter build web --release` | Concluído (`build/web`) |
 
 Saída completa: `evidencias/saida_comandos.txt`.
@@ -26,6 +26,7 @@ Saída completa: `evidencias/saida_comandos.txt`.
 | Validação do cadastro | Senha curta e confirmação diferente recusadas | Mensagens exibidas | Simulado | Aprovado |
 | Login com dados errados | "E-mail ou senha incorretos." | Conforme esperado | Navegador | Aprovado |
 | Login com campos vazios | Mensagens nos campos | Conforme esperado | Simulado | Aprovado |
+| Login com conexão lenta | Depois de 10 s, aviso de conexão lenta e botão liberado | Conforme esperado | Simulado | Aprovado |
 | Publicar vaga | Vaga aparece no painel | Conforme esperado | Navegador | Aprovado |
 | Publicar vaga vazia | Erros nos campos e nada gravado | Conforme esperado | Simulado | Aprovado |
 | Editar vaga | Alteração gravada e volta ao painel | Conforme esperado | Simulado | Aprovado |
@@ -89,3 +90,4 @@ Resumo e limitações em `documentacao/relatorio_seguranca.md`.
 | Atalhos de categoria não filtravam a busca | Atalho abre a busca já filtrada |
 | Notificações não levavam a nenhuma tela | Aviso abre a vaga, os candidatos ou a conversa |
 | Notificações no celular abriam sem fundo e sem botão de voltar | Barra própria com voltar |
+| A tela de login às vezes congelava: depois da senha aceita, o app esperava sem limite a leitura do perfil no Firestore | Limite de 10 s, com aviso de conexão lenta e botão liberado; abertura do app com limite também (teste em `login_lento_test.dart`, que falhava antes) |

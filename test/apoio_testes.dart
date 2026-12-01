@@ -267,6 +267,7 @@ Future<Widget> appDeTeste({
   required String rota,
   String? uid,
   FakeFirebaseFirestore? db,
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   final banco = db ?? await criarBancoFalso();
@@ -282,6 +283,7 @@ Future<Widget> appDeTeste({
     overrides: [
       firebaseAuthProvider.overrideWithValue(auth),
       firestoreProvider.overrideWithValue(banco),
+      ...overrides,
     ],
     child: RepaintBoundary(
       key: chaveCaptura,

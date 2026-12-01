@@ -38,7 +38,11 @@ Future<void> main() async {
 
   // No navegador, o login salvo é restaurado de forma assíncrona. Esperar o
   // primeiro aviso evita mandar para o login quem atualizou a página (F5).
-  final user = await FirebaseAuth.instance.authStateChanges().first;
+  // Com limite de tempo para a abertura nunca ficar presa se a rede travar.
+  final user = await FirebaseAuth.instance.authStateChanges().first.timeout(
+    const Duration(seconds: 5),
+    onTimeout: () => FirebaseAuth.instance.currentUser,
+  );
   if (user != null) {
     await UserRoleService.loadRole(user.uid);
   }
