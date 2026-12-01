@@ -1,0 +1,15 @@
+Saída dos comandos, 01/12/2026 05:02
+
+$ flutter --version
+Flutter 3.41.6 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision db50e20168 (8 months ago) • 2026-03-25 16:21:00 -0700
+
+$ flutter analyze
+Analyzing ifree-flutter-main...                                 
+No issues found! (ran in 2.0s)
+
+$ flutter test
+00:10 +133: All tests passed!
+
+$ flutter build web --release
+√ Built build\web

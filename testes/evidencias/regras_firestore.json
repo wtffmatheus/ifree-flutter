@@ -1,0 +1,218 @@
+[
+ {
+  "caso": "Cadastro como freelancer (próprio documento)",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Cadastro escolhendo perfil admin",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Criar documento de outro usuário",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Cadastro como empresa",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Visitante sem login lê vagas",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Empresa publica vaga em seu nome",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer publica vaga",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Empresa publica vaga em nome de outra",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer logado lê vaga",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Outra empresa altera a vaga",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer altera a vaga",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Empresa dona apaga a vaga (exclusão desativada)",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer se candidata em seu nome",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer cria candidatura em nome de outro",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Empresa cria candidatura",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer se aprova sozinho",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Outra empresa lê a candidatura",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Empresa dona aprova a candidatura",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer cancela a própria candidatura",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer grava a própria nota média",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer troca o próprio perfil para admin",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer troca o próprio perfil para empresa",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer edita os próprios dados",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer lê perfil de outro freelancer",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Freelancer lê perfil da empresa",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Empresa lê perfil de freelancer",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Empresa registra avaliação do freelancer",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Empresa altera o nome do freelancer",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Participante cria conversa",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Usuário de fora lê a conversa",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Participante envia mensagem própria",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Mensagem com remetente falso",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Aviso no formato do app para outro usuário",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ },
+ {
+  "caso": "Aviso com campo extra",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Ler avisos de outra pessoa",
+  "esperado": "nega",
+  "obtido": "negou (403)",
+  "ok": true
+ },
+ {
+  "caso": "Ler os próprios avisos",
+  "esperado": "permite",
+  "obtido": "permitiu",
+  "ok": true
+ }
+]

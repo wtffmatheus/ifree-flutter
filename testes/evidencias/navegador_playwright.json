@@ -1,0 +1,149 @@
+{
+ "passos": [
+  {
+   "passo": "Login, cadastro e recuperação nas 6 resoluções",
+   "esperado": "Sem rolagem horizontal",
+   "obtido": "18 capturas sem rolagem horizontal",
+   "ok": true
+  },
+  {
+   "passo": "Acesso a /freelancer sem login",
+   "esperado": "Redireciona para /login",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Login com dados errados",
+   "esperado": "Mensagem 'E-mail ou senha incorretos.'",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Cadastro de empresa",
+   "esperado": "Conta criada e painel da empresa aberto",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Publicar vaga (formulário com calendário e horário)",
+   "esperado": "Vaga aparece no painel",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Sair da conta (empresa)",
+   "esperado": "Volta ao login",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Cadastro de freelancer",
+   "esperado": "Conta criada e início do freelancer aberto",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Freelancer tenta abrir /company pelo endereço",
+   "esperado": "Volta para a área do freelancer",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Buscar vaga e se candidatar",
+   "esperado": "Situação 'Em análise' aparece",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Botões voltar e avançar do navegador",
+   "esperado": "Voltam para a busca e retornam à vaga",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Atualizar a página (F5) logado",
+   "esperado": "Continua logado na mesma página",
+   "obtido": "após F5 foi para o login (no modo emulador o SDK confere a sessão salva no servidor real antes de conectar ao emulador)",
+   "ok": false
+  },
+  {
+   "passo": "Sair da conta (freelancer)",
+   "esperado": "Volta ao login",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Empresa entra e aprova o candidato",
+   "esperado": "Situação 'Aprovado'",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Empresa envia mensagem no chat",
+   "esperado": "Mensagem aparece na conversa",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Sair da conta (empresa, 2)",
+   "esperado": "Volta ao login",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Freelancer vê avisos e responde pelo chat",
+   "esperado": "Avisos de aprovação e conversa; resposta enviada",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Telas do freelancer nas 6 resoluções",
+   "esperado": "Sem rolagem horizontal",
+   "obtido": "18 capturas sem rolagem horizontal",
+   "ok": true
+  },
+  {
+   "passo": "Sair da conta (freelancer, 2)",
+   "esperado": "Volta ao login",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Recuperação de senha com e-mail cadastrado",
+   "esperado": "Mensagem neutra e link de redefinição gerado pelo provedor",
+   "obtido": "link gerado pelo Firebase Auth (emulador) e senha redefinida com o código do link",
+   "ok": true
+  },
+  {
+   "passo": "Login depois da redefinição",
+   "esperado": "Senha antiga recusada; nova senha aceita",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Sair da conta (freelancer, 3)",
+   "esperado": "Volta ao login",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Recuperação com e-mail não cadastrado",
+   "esperado": "Mesma mensagem neutra (não revela se existe)",
+   "obtido": "conforme esperado",
+   "ok": true
+  },
+  {
+   "passo": "Recuperação sem internet",
+   "esperado": "Mensagem de falha de conexão",
+   "obtido": "conforme esperado",
+   "ok": true
+  }
+ ],
+ "erros_console": [
+  "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+  "Failed to load resource: the server responded with a status of 400 ()",
+  "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+  "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+  "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+ ]
+}
