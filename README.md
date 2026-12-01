@@ -9,6 +9,8 @@ tema Analista Desenvolvedor Web. ODS principal: 8, Trabalho Decente e Cresciment
 
 Repositório: https://github.com/wtffmatheus/ifree-flutter
 
+Versão web: https://ifree-flutter.vercel.app
+
 ## Tecnologias
 
 Flutter 3.41 e Dart 3.11, Firebase Authentication (e-mail e senha ou Google), Cloud Firestore, go_router e

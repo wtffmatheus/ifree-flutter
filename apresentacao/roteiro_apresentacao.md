@@ -3,7 +3,7 @@
 Apresentação ao professor: 02/12/2026. Dia do Projeto Integrador: 05/12/2026. Tempo sugerido: 12 minutos.
 
 Antes de começar
-- Abrir o app no Chrome (`flutter run -d chrome` ou o link publicado, se houver) com internet.
+- Abrir https://ifree-flutter.vercel.app no Chrome (ou `flutter run -d chrome`) com internet.
 - Ter uma conta de empresa e uma de freelancer de teste, com e-mails do grupo, e uma vaga já publicada.
 - Deixar o relatório (`documentacao/Relatorio_PI_iFree.pdf`) e a pasta `testes/evidencias` abertos.
 - Plano B se a internet falhar: mostrar as capturas de `testes/evidencias` e rodar `flutter test`.

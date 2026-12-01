@@ -38,6 +38,9 @@ Código e dependências
 - `firebase.json` ganhou a configuração do Firebase Emulator. Para testar localmente:
   `flutter run -d chrome --dart-define=USE_FIREBASE_EMULATOR=true`.
 - Removidos `tools/` (scripts antigos de correção de texto) e `firestore.rules.bak` (mesma versão já guardada no Git).
+- Publicação na Vercel (https://ifree-flutter.vercel.app): o build baixava o Flutter "stable" mais novo, que não
+  exporta mais `CupertinoPageTransitionsBuilder` pelo `material`, e falhava. A transição do iOS voltou ao padrão
+  do Flutter e o `vercel.json` passou a usar o Flutter 3.41.6, a mesma versão dos testes.
 
 Testes
 - `test/responsividade_test.dart`: 15 telas × 6 resoluções; `test/fluxos_test.dart`: fluxos principais.
