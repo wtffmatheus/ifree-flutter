@@ -1,41 +1,55 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <!-- ID de cliente OAuth do login com Google (valor público, não é segredo). -->
-  <meta name="google-signin-client_id" content="746746697367-to1tgo30vddgfoc7k9tt84so69jkjpfr.apps.googleusercontent.com">
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="iFree - Conectando freelancers a empresas">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="iFree">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="iFree: vagas de diária em restaurantes, bares e eventos. Empresas publicam, freelancers se candidatam.">
+  <meta name="theme-color" content="#D60A13">
+  <!-- ID de cliente OAuth do login com Google (valor público, não é segredo). -->
+  <meta name="google-signin-client_id" content="746746697367-to1tgo30vddgfoc7k9tt84so69jkjpfr.apps.googleusercontent.com">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="iFree">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png"/>
-  <title>iFree</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
-  <script>
-    // The value below is injected by flutter build, do not touch.
-    var serviceWorkerVersion = null;
-  </script>
-  <script src="flutter.js" defer></script>
+  <title>iFree</title>
+  <style>
+    /* Tela de abertura: aparece enquanto o Flutter carrega. */
+    html, body { margin: 0; height: 100%; background: #ffffff; }
+    #abertura {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 28px;
+      background: #ffffff; transition: opacity .25s ease;
+    }
+    #abertura img { width: min(220px, 60vw); height: auto; }
+    #abertura .barra {
+      width: 120px; height: 4px; border-radius: 4px; background: #f0f0f2; overflow: hidden;
+    }
+    #abertura .barra::after {
+      content: ""; display: block; width: 40%; height: 100%; background: #D60A13;
+      border-radius: 4px; animation: carregar 1.1s ease-in-out infinite;
+    }
+    @keyframes carregar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) { #abertura .barra::after { animation: none; width: 100%; } }
+  </style>
 </head>
 <body>
+  <div id="abertura" role="status" aria-label="Carregando o iFree">
+    <img src="icons/logo_ifree.png" alt="iFree">
+    <div class="barra"></div>
+  </div>
   <script>
-    window.addEventListener('load', function(ev) {
-      // Download main.dart.js
-      _flutter.loader.loadEntrypoint({
-        serviceWorker: {
-          serviceWorkerVersion: serviceWorkerVersion,
-        },
-        onEntrypointLoaded: function(engineInitializer) {
-          engineInitializer.initializeEngine().then(function(appRunner) {
-            appRunner.runApp();
-          });
-        }
-      });
+    // Some com a tela de abertura quando o Flutter desenhar o primeiro quadro.
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('abertura');
+      if (!el) return;
+      el.style.opacity = '0';
+      setTimeout(function () { el.remove(); }, 260);
     });
   </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

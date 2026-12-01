@@ -3,9 +3,9 @@
     "short_name": "iFree",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Plataforma que conecta freelancers a empresas para trabalho temporário.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#D60A13",
+    "description": "Vagas de diária em restaurantes, bares e eventos. Empresas publicam, freelancers se candidatam.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
